@@ -1,9 +1,11 @@
 package com.khoavo.kvsynology.presentation.navigation
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -11,11 +13,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,12 +30,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
+import com.khoavo.kvsynology.presentation.components.AppleGlassSurface
 import com.khoavo.kvsynology.presentation.components.SynoBrandMark
+import com.khoavo.kvsynology.presentation.components.SynoIconBadgeTile
+import com.khoavo.kvsynology.presentation.components.SynoStatusBadge
 import com.khoavo.kvsynology.presentation.i18n.AppStrings
 import com.khoavo.kvsynology.presentation.theme.*
 
 /**
- * KV-Music-styled 56.dp Bottom Navigation Bar for Compact phones (<600dp).
+ * Floating Apple Liquid Glass Capsule Tab Bar for Compact Mobile (< 600dp).
  */
 @Composable
 fun SynoBottomNavBar(
@@ -44,68 +51,75 @@ fun SynoBottomNavBar(
     val syno = SynoTheme.colors
     val items = Screen.primaryScreens
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(syno.chromeSurface)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Surface(
+        AppleGlassSurface(
+            shape = CircleShape,
+            shadowElevation = if (syno.isDark) 10.dp else 14.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
-            color = syno.chromeSurface,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
+                .widthIn(max = 520.dp)
+                .height(64.dp)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(syno.borderSubtle)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    items.forEach { screen ->
-                        val isSelected = currentRoute == screen.route
-                        val tint = if (isSelected) syno.navSelectedTint else syno.navUnselectedTint
-                        val tabIcon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
-                        val title = screen.getTitle(strings)
-                        val interactionSource = remember { MutableInteractionSource() }
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { screen ->
+                    val isSelected = currentRoute == screen.route
+                    val tint by animateColorAsState(
+                        targetValue = if (isSelected) syno.navSelectedTint else syno.navUnselectedTint,
+                        label = "tabTint"
+                    )
+                    val pillBg by animateColorAsState(
+                        targetValue = if (isSelected) syno.accentDim else Color.Transparent,
+                        label = "tabPill"
+                    )
+                    val tabIcon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
+                    val title = screen.getTitle(strings)
+                    val interactionSource = remember { MutableInteractionSource() }
 
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .clip(CircleShape)
+                            .background(pillBg)
+                            .selectable(
+                                selected = isSelected,
+                                interactionSource = interactionSource,
+                                indication = ripple(bounded = true, color = syno.accentBright.copy(alpha = 0.22f)),
+                                role = Role.Tab,
+                                onClick = { onNavigate(screen.route) }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .defaultMinSize(minWidth = 48.dp)
-                                .selectable(
-                                    selected = isSelected,
-                                    interactionSource = interactionSource,
-                                    indication = ripple(bounded = false, color = syno.accentBright.copy(alpha = 0.25f)),
-                                    role = Role.Tab,
-                                    onClick = { onNavigate(screen.route) }
-                                )
-                                .padding(top = 6.dp, start = 4.dp, end = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 4.dp)
                         ) {
                             Icon(
                                 imageVector = tabIcon,
                                 contentDescription = title,
                                 tint = tint,
-                                modifier = Modifier.size(23.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = title,
-                                style = SynoCaption03.copy(
-                                    color = tint,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                ),
+                                fontSize = 11.sp,
+                                lineHeight = 13.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = tint,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center
@@ -119,7 +133,7 @@ fun SynoBottomNavBar(
 }
 
 /**
- * Adaptive 84.dp NavigationRail for Unfolded Foldables & Medium widths (600..839dp).
+ * Floating Apple Liquid Glass Vertical Rail for Foldable / Medium widths (600..839dp).
  */
 @Composable
 fun SynoNavigationRail(
@@ -133,90 +147,101 @@ fun SynoNavigationRail(
     val syno = SynoTheme.colors
     val railItems = remember { Screen.primaryScreens + Screen.Settings }
 
-    Row(modifier = modifier.fillMaxHeight()) {
-        Column(
-            modifier = Modifier
-                .width(84.dp)
-                .fillMaxHeight()
-                .background(syno.chromeSurface)
-                .windowInsetsPadding(
-                    WindowInsets.systemBars.only(
-                        WindowInsetsSides.Start + WindowInsetsSides.Top + WindowInsetsSides.Bottom
-                    )
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .windowInsetsPadding(
+                WindowInsets.systemBars.only(
+                    WindowInsetsSides.Start + WindowInsetsSides.Top + WindowInsetsSides.Bottom
                 )
-                .padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            SynoBrandMark(size = 34.dp)
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = "SYNO",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.4.sp,
-                color = syno.navSelectedTint
             )
-            Spacer(modifier = Modifier.height(14.dp))
-
+            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
+    ) {
+        AppleGlassSurface(
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = if (syno.isDark) 8.dp else 10.dp,
+            modifier = Modifier
+                .width(82.dp)
+                .fillMaxHeight()
+        ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .fillMaxSize()
+                    .padding(vertical = 12.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                railItems.forEach { screen ->
-                    val isSelected = currentRoute == screen.route
-                    val tint = if (isSelected) syno.navSelectedTint else syno.navUnselectedTint
-                    val tabIcon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
-                    val title = screen.getTitle(strings)
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 3.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(color = syno.accentBright.copy(alpha = 0.2f)),
-                                role = Role.Tab,
-                                onClick = { onNavigate(screen.route) }
-                            )
-                    ) {
-                        if (isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .width(3.dp)
-                                    .height(28.dp)
-                                    .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                                    .background(syno.navSelectedTint)
-                            )
+                IconButton(
+                    onClick = onOpenDrawer,
+                    modifier = Modifier.size(46.dp)
+                ) {
+                    BadgedBox(
+                        badge = {
+                            if (unreadNotifCount > 0) {
+                                Badge(
+                                    containerColor = syno.badgeRed,
+                                    contentColor = Color.White
+                                ) {
+                                    Text(
+                                        text = if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Apps,
+                            contentDescription = "Tất cả chức năng",
+                            tint = syno.textPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                HorizontalDivider(color = syno.separator, thickness = 0.6.dp, modifier = Modifier.padding(horizontal = 10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    railItems.forEach { screen ->
+                        val isSelected = currentRoute == screen.route
+                        val tint by animateColorAsState(
+                            targetValue = if (isSelected) syno.navSelectedTint else syno.navUnselectedTint,
+                            label = "railTint"
+                        )
+                        val tabIcon = if (isSelected) screen.selectedIcon else screen.unselectedIcon
+                        val title = screen.getTitle(strings)
 
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 6.dp, horizontal = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                .heightIn(min = 52.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (isSelected) syno.accentDim else Color.Transparent)
+                                .clickable(role = Role.Tab, onClick = { onNavigate(screen.route) })
+                                .padding(vertical = 7.dp, horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) syno.accentDim else Color.Transparent)
-                                    .padding(horizontal = 14.dp, vertical = 5.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = tabIcon,
-                                    contentDescription = title,
-                                    tint = tint,
-                                    modifier = Modifier.size(21.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = tabIcon,
+                                contentDescription = title,
+                                tint = tint,
+                                modifier = Modifier.size(22.dp)
+                            )
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = title,
-                                fontSize = 10.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 11.sp,
+                                lineHeight = 13.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                                 color = tint,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -226,60 +251,12 @@ fun SynoNavigationRail(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable(onClick = onOpenDrawer)
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    BadgedBox(
-                        badge = {
-                            if (unreadNotifCount > 0) {
-                                Badge(
-                                    containerColor = SynologyAmber,
-                                    contentColor = Color.White
-                                ) {
-                                    Text(if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(), fontSize = 8.sp)
-                                }
-                            }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Apps,
-                            contentDescription = "Thêm",
-                            tint = syno.navUnselectedTint,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = "Thêm",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = syno.navUnselectedTint,
-                        maxLines = 1
-                    )
-                }
-            }
         }
-
-        Box(
-            modifier = Modifier
-                .width(1.dp)
-                .fillMaxHeight()
-                .background(syno.borderSubtle)
-        )
     }
 }
 
 /**
- * Persistent 232.dp Sidebar for Expanded Tablets & Unfolded Landscape (>= 840dp).
+ * Collapsible Apple Liquid Glass Sidebar for Tablet & Desktop (>= 840dp).
  */
 @Composable
 fun SynoNavigationSidebar(
@@ -292,6 +269,7 @@ fun SynoNavigationSidebar(
     modifier: Modifier = Modifier
 ) {
     val syno = SynoTheme.colors
+    val windowState = LocalWindowState.current
     val isBeginner = experienceMode.equals("beginner", ignoreCase = true)
     val coreScreens = remember {
         listOf(Screen.Dashboard, Screen.Monitor, Screen.Files, Screen.Docker, Screen.Download, Screen.Storage, Screen.Notifications)
@@ -303,9 +281,9 @@ fun SynoNavigationSidebar(
     Row(modifier = modifier.fillMaxHeight()) {
         Column(
             modifier = Modifier
-                .width(232.dp)
+                .width(windowState.sidebarWidthDp.dp)
                 .fillMaxHeight()
-                .background(syno.chromeSurface)
+                .background(syno.glassSurface)
                 .windowInsetsPadding(
                     WindowInsets.systemBars.only(
                         WindowInsetsSides.Start + WindowInsetsSides.Top + WindowInsetsSides.Bottom
@@ -329,33 +307,36 @@ fun SynoNavigationSidebar(
                     Column {
                         Text(
                             text = "KV Synology",
-                            style = SynoTitle03.copy(fontSize = 17.sp, color = syno.textPrimary),
+                            style = SynoTitle03.copy(fontSize = 16.sp, color = syno.textPrimary),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = if (isBeginner) "Cơ bản" else "Quản trị Nâng cao",
-                            fontSize = 10.sp,
-                            color = syno.textSecondary,
-                            maxLines = 1
+                        Spacer(modifier = Modifier.height(2.dp))
+                        SynoStatusBadge(
+                            text = if (isBeginner) "Cơ bản" else "Quản trị",
+                            color = if (isBeginner) syno.accentBright else syno.signalPurple
                         )
                     }
                 }
                 IconButton(
                     onClick = onOpenNotifications,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
                     BadgedBox(
                         badge = {
                             if (unreadNotifCount > 0) {
-                                Badge(containerColor = SynologyAmber, contentColor = Color.White) {
-                                    Text(if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(), fontSize = 8.sp)
+                                Badge(containerColor = syno.badgeRed, contentColor = Color.White) {
+                                    Text(
+                                        text = if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Notifications,
+                            imageVector = Icons.Rounded.Notifications,
                             contentDescription = strings.notifications,
                             tint = syno.textPrimary,
                             modifier = Modifier.size(20.dp)
@@ -365,9 +346,11 @@ fun SynoNavigationSidebar(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = syno.borderSubtle)
+            HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
             Spacer(modifier = Modifier.height(10.dp))
 
+            // All groups including Settings live inside the scrollable list so critical actions
+            // never risk clipping at the bottom edge of resized desktop windows (sidebars.md).
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -381,12 +364,13 @@ fun SynoNavigationSidebar(
                         selected = currentRoute == screen.route,
                         title = screen.getTitle(strings),
                         badgeCount = if (screen == Screen.Notifications) unreadNotifCount else 0,
+                        isDesktop = windowState.isDesktop,
                         onClick = { onNavigate(screen.route) }
                     )
                 }
 
                 if (!isBeginner) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     SidebarSectionLabel(text = "QUẢN TRỊ HỆ THỐNG")
                     adminScreens.forEach { screen ->
                         SidebarNavRow(
@@ -394,29 +378,30 @@ fun SynoNavigationSidebar(
                             selected = currentRoute == screen.route,
                             title = screen.getTitle(strings),
                             badgeCount = 0,
+                            isDesktop = windowState.isDesktop,
                             onClick = { onNavigate(screen.route) }
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(6.dp))
-            HorizontalDivider(color = syno.borderSubtle)
-            Spacer(modifier = Modifier.height(6.dp))
-            SidebarNavRow(
-                screen = Screen.Settings,
-                selected = currentRoute == Screen.Settings.route,
-                title = Screen.Settings.getTitle(strings),
-                badgeCount = 0,
-                onClick = { onNavigate(Screen.Settings.route) }
-            )
+                Spacer(modifier = Modifier.height(12.dp))
+                SidebarSectionLabel(text = "HỆ THỐNG")
+                SidebarNavRow(
+                    screen = Screen.Settings,
+                    selected = currentRoute == Screen.Settings.route,
+                    title = Screen.Settings.getTitle(strings),
+                    badgeCount = 0,
+                    isDesktop = windowState.isDesktop,
+                    onClick = { onNavigate(Screen.Settings.route) }
+                )
+            }
         }
 
         Box(
             modifier = Modifier
                 .width(1.dp)
                 .fillMaxHeight()
-                .background(syno.borderSubtle)
+                .background(syno.separator)
         )
     }
 }
@@ -425,11 +410,11 @@ fun SynoNavigationSidebar(
 private fun SidebarSectionLabel(text: String) {
     Text(
         text = text,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.8.sp,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.6.sp,
         color = SynoTheme.colors.textSecondary,
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
     )
 }
 
@@ -439,58 +424,71 @@ private fun SidebarNavRow(
     selected: Boolean,
     title: String,
     badgeCount: Int,
+    isDesktop: Boolean = false,
     onClick: () -> Unit
 ) {
     val syno = SynoTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+
+    val rowBg by animateColorAsState(
+        targetValue = when {
+            selected -> syno.accentDim
+            isHovered -> syno.hoverOverlay
+            else -> Color.Transparent
+        },
+        label = "sidebarRowBg"
+    )
     val tint = if (selected) syno.navSelectedTint else syno.textPrimary
     val icon = if (selected) screen.selectedIcon else screen.unselectedIcon
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 44.dp)
             .clip(shape)
-            .background(if (selected) syno.accentDim else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .background(rowBg)
+            .hoverable(interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(color = syno.accentBright.copy(alpha = 0.16f)),
+                role = Role.Tab,
+                onClick = onClick
+            )
+            .padding(horizontal = 12.dp, vertical = if (isDesktop) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(18.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(syno.navSelectedTint)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-        }
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(19.dp)
+            tint = if (selected) syno.navSelectedTint else screen.badgeColor(syno),
+            modifier = Modifier.size(20.dp)
         )
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = title,
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = if (isDesktop) 13.sp else 14.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         if (badgeCount > 0) {
-            Badge(containerColor = SynologyAmber, contentColor = Color.White) {
-                Text(if (badgeCount > 9) "9+" else badgeCount.toString(), fontSize = 9.sp)
+            Badge(containerColor = syno.badgeRed, contentColor = Color.White) {
+                Text(
+                    text = if (badgeCount > 9) "9+" else badgeCount.toString(),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
 }
 
 /**
- * KV-Music-styled Modal Navigation Drawer Sheet for Compact & Medium screens.
+ * Apple-styled Frosted Modal Navigation Drawer Sheet for Compact & Medium screens.
  */
 @Composable
 fun SynoModalDrawerContent(
@@ -503,15 +501,18 @@ fun SynoModalDrawerContent(
     onCloseDrawer: () -> Unit
 ) {
     val syno = SynoTheme.colors
-    val visibleScreens = if (experienceMode.equals("beginner", ignoreCase = true)) {
-        Screen.beginnerScreens
-    } else {
-        Screen.allScreens
+    val isBeginner = experienceMode.equals("beginner", ignoreCase = true)
+    val coreScreens = remember {
+        listOf(Screen.Dashboard, Screen.Monitor, Screen.Files, Screen.Docker, Screen.Download, Screen.Storage, Screen.Notifications)
+    }
+    val adminScreens = remember {
+        listOf(Screen.Packages, Screen.Services, Screen.ReverseProxy, Screen.Firewall, Screen.Permissions, Screen.Traffic, Screen.Snmp, Screen.Terminal, Screen.Mcp)
     }
 
     ModalDrawerSheet(
-        drawerContainerColor = syno.chromeSurface,
-        drawerContentColor = syno.textPrimary
+        drawerContainerColor = syno.chromeElevated,
+        drawerContentColor = syno.textPrimary,
+        drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
     ) {
         Row(
             modifier = Modifier
@@ -528,50 +529,58 @@ fun SynoModalDrawerContent(
                     badge = {
                         if (unreadNotifCount > 0) {
                             Badge(
-                                containerColor = SynologyAmber,
+                                containerColor = syno.badgeRed,
                                 contentColor = Color.White
                             ) {
-                                Text(if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(), fontSize = 9.sp)
+                                Text(
+                                    text = if (unreadNotifCount > 9) "9+" else unreadNotifCount.toString(),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
                 ) {
                     SynoBrandMark(
-                        size = 36.dp,
+                        size = 38.dp,
                         modifier = Modifier.clickable(onClick = onOpenNotifications)
                     )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
                         text = strings.appTitle,
-                        style = SynoTitle03.copy(fontSize = 16.sp, color = syno.textPrimary),
+                        style = SynoTitle03.copy(fontSize = 17.sp, color = syno.textPrimary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = if (experienceMode.equals("beginner", ignoreCase = true)) "Beginner Mode" else "Advanced Mode",
-                        fontSize = 11.sp,
+                        text = if (isBeginner) "Chế độ Cơ bản" else "Quản trị Nâng cao",
+                        fontSize = 12.sp,
                         color = syno.textSecondary
                     )
                 }
             }
-            IconButton(onClick = onCloseDrawer) {
-                Icon(Icons.Default.Close, contentDescription = strings.close, tint = syno.textSecondary)
+            IconButton(
+                onClick = onCloseDrawer,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Icon(Icons.Rounded.Close, contentDescription = strings.close, tint = syno.textSecondary)
             }
         }
-        HorizontalDivider(color = syno.borderSubtle)
+        HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
         Spacer(modifier = Modifier.height(8.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 10.dp, vertical = 2.dp),
+                .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            visibleScreens.forEach { screen ->
-                SidebarNavRow(
+            SidebarSectionLabel(text = "CHÍNH")
+            coreScreens.forEach { screen ->
+                DrawerInsetRow(
                     screen = screen,
                     selected = currentRoute == screen.route,
                     title = screen.getTitle(strings),
@@ -579,7 +588,79 @@ fun SynoModalDrawerContent(
                     onClick = { onNavigate(screen.route) }
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
+
+            if (!isBeginner) {
+                Spacer(modifier = Modifier.height(10.dp))
+                SidebarSectionLabel(text = "QUẢN TRỊ HỆ THỐNG")
+                adminScreens.forEach { screen ->
+                    DrawerInsetRow(
+                        screen = screen,
+                        selected = currentRoute == screen.route,
+                        title = screen.getTitle(strings),
+                        badgeCount = 0,
+                        onClick = { onNavigate(screen.route) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+            SidebarSectionLabel(text = "HỆ THỐNG")
+            DrawerInsetRow(
+                screen = Screen.Settings,
+                selected = currentRoute == Screen.Settings.route,
+                title = Screen.Settings.getTitle(strings),
+                badgeCount = 0,
+                onClick = { onNavigate(Screen.Settings.route) }
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun DrawerInsetRow(
+    screen: Screen,
+    selected: Boolean,
+    title: String,
+    badgeCount: Int,
+    onClick: () -> Unit
+) {
+    val syno = SynoTheme.colors
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 46.dp)
+            .clip(shape)
+            .background(if (selected) syno.accentDim else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SynoIconBadgeTile(
+            icon = if (selected) screen.selectedIcon else screen.unselectedIcon,
+            tint = if (selected) syno.navSelectedTint else screen.badgeColor(syno),
+            size = 30.dp,
+            iconSize = 17.dp
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = title,
+            fontSize = 14.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) syno.navSelectedTint else syno.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (badgeCount > 0) {
+            Badge(containerColor = syno.badgeRed, contentColor = Color.White) {
+                Text(
+                    text = if (badgeCount > 9) "9+" else badgeCount.toString(),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

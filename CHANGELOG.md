@@ -6,6 +6,17 @@ Tất cả thay đổi của dự án độc lập **kv-synology** (tách từ `
 
 ---
 
+## [1.7.1] - 2026-12-05
+
+### 🎨 Giao diện Android (Apple HIG & Liquid Glass Redesign)
+- **Thiết kế lại toàn bộ 18 màn hình & 4 hộp thoại Android theo chuẩn Apple HIG:** Áp dụng hệ màu grouped inset chuẩn iOS/iPadOS/macOS cho cả **Light** (`#F2F2F7` / `#FFFFFF`) và **OLED Dark** (`#000000` / `#1C1C1E`), tách biệt rõ lớp **Liquid Glass** nổi (`AppleGlassSurface`) cho điều hướng/thanh công cụ khỏi bề mặt thẻ nội dung đục.
+- **Tối ưu đa thiết bị (`Mobile`, `Foldable`, `Tablet`, `Desktop`):**
+  - **Mobile (`<600dp`):** Thanh tab capsule Liquid Glass nổi ẩn tự động theo bàn phím (IME), tiêu đề iOS Large Title 2 dòng chống cắt chữ.
+  - **Foldable Unfolded:** NavigationRail Liquid Glass bên trái cùng lưới 2 cột và bố cục chia đôi.
+  - **Tablet & Desktop (`>=840dp` / `>=1200dp`):** Sidebar kính mờ thu gọn được (`LocalSidebarControl`), lưới 2–3 cột, bố cục Đăng nhập 2 khung và cỡ chữ quang học cho Desktop.
+- **Kiểm chứng QC & nâng chuẩn trợ năng:** Đạt `>= 11.sp`, vùng chạm `>= 44.dp`, số liệu `tnum`; sửa độ đục nền `NotificationsPopup`, thêm empty-state cho tab Traffic NIC và vị trí mặc định bong bóng AI góc phải dưới.
+- **Android App Version:** Bumped `versionCode = 11`, `versionName = "1.7.1"`.
+
 ## [1.6.0] - 2026-11-22
 
 ### Thay đổi lớn (Major Release — 100% Pure Rust & Astryx Adaptive UI)

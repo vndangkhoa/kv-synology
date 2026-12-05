@@ -7,29 +7,29 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
 import com.khoavo.kvsynology.domain.model.FileItem
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -43,6 +43,7 @@ fun FileStationScreen(
     val context = LocalContext.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -79,67 +80,125 @@ fun FileStationScreen(
                     onOpenDrawer = onOpenDrawer,
                     actions = {
                         if (clipboard != null) {
-                            IconButton(onClick = { viewModel.pasteClipboard() }) {
-                                Icon(Icons.Default.ContentPaste, contentDescription = "Dán vào đây", tint = syno.accentBright)
+                            IconButton(onClick = { viewModel.pasteClipboard() }, modifier = Modifier.size(44.dp)) {
+                                Icon(Icons.Rounded.ContentPaste, contentDescription = "Dán vào đây", tint = syno.accentBright)
                             }
                         }
-                        IconButton(onClick = { showCreateFolderDialog = true }) {
-                            Icon(Icons.Default.CreateNewFolder, contentDescription = "Tạo thư mục", tint = syno.textPrimary)
+                        IconButton(onClick = { showCreateFolderDialog = true }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.CreateNewFolder, contentDescription = "Tạo thư mục", tint = syno.textPrimary)
                         }
-                        IconButton(onClick = { viewModel.loadDirectory(currentPath) }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Tải lại", tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadDirectory(currentPath) }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Tải lại", tint = syno.textPrimary)
                         }
                     }
                 )
 
                 SynoResponsiveContentContainer(modifier = Modifier.weight(1f)) {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // Path Breadcrumb Bar
+                        // Interactive Apple Files.app Breadcrumb Bar
+                        val segments = remember(currentPath) {
+                            currentPath.split("/").filter { it.isNotBlank() }
+                        }
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = hPad)
-                                .border(1.dp, syno.borderSubtle, RoundedCornerShape(10.dp)),
-                            shape = RoundedCornerShape(10.dp),
+                                .border(0.5.dp, syno.separator, RoundedCornerShape(14.dp)),
+                            shape = RoundedCornerShape(14.dp),
                             color = syno.cardInner
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    .heightIn(min = 44.dp)
+                                    .padding(horizontal = 6.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (currentPath != "/" && currentPath.isNotEmpty()) {
                                     IconButton(
                                         onClick = { viewModel.navigateUp() },
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.size(44.dp)
                                     ) {
                                         Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            Icons.AutoMirrored.Rounded.ArrowBack,
                                             contentDescription = "Lên thư mục cha",
                                             tint = syno.accentBright,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
-                                    Spacer(modifier = Modifier.width(6.dp))
                                 } else {
-                                    Icon(
-                                        Icons.Default.FolderOpen,
-                                        contentDescription = null,
-                                        tint = SynologyAmber,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Box(
+                                        modifier = Modifier.size(40.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.FolderOpen,
+                                            contentDescription = null,
+                                            tint = syno.signalOrange,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
-                                Text(
-                                    text = currentPath,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = syno.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+
+                                LazyRow(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    item {
+                                        Surface(
+                                            onClick = { viewModel.loadDirectory("/") },
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = if (segments.isEmpty()) syno.accentDim else Color.Transparent,
+                                            modifier = Modifier.heightIn(min = 36.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "NAS",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = if (segments.isEmpty()) FontWeight.SemiBold else FontWeight.Medium,
+                                                    color = if (segments.isEmpty()) syno.accentBright else syno.textSecondary
+                                                )
+                                            }
+                                        }
+                                    }
+                                    itemsIndexed(segments) { idx, seg ->
+                                        val isLast = idx == segments.lastIndex
+                                        val targetPath = "/" + segments.take(idx + 1).joinToString("/")
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                Icons.Rounded.ChevronRight,
+                                                contentDescription = null,
+                                                tint = syno.textTertiary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Surface(
+                                                onClick = { if (!isLast) viewModel.loadDirectory(targetPath) },
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = if (isLast) syno.accentDim else Color.Transparent,
+                                                modifier = Modifier.heightIn(min = 36.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = seg,
+                                                        fontSize = 13.sp,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontWeight = if (isLast) FontWeight.SemiBold else FontWeight.Medium,
+                                                        color = if (isLast) syno.accentBright else syno.textPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
 
@@ -159,7 +218,7 @@ fun FileStationScreen(
                                 is UiState.Loading -> SynoStateLoading()
                                 is UiState.Empty -> SynoStateEmpty(
                                     message = "Thư mục trống",
-                                    icon = Icons.Default.FolderOff
+                                    icon = Icons.Rounded.FolderOff
                                 )
                                 is UiState.Error -> SynoStateError(
                                     message = state.message,
@@ -173,12 +232,12 @@ fun FileStationScreen(
                                     if (filtered.isEmpty()) {
                                         SynoStateEmpty(
                                             message = "Không tìm thấy tệp phù hợp",
-                                            icon = Icons.Default.SearchOff
+                                            icon = Icons.Rounded.SearchOff
                                         )
                                     } else {
                                         LazyColumn(
                                             modifier = Modifier.fillMaxSize(),
-                                            contentPadding = PaddingValues(start = hPad, end = hPad, top = 6.dp, bottom = 96.dp),
+                                            contentPadding = PaddingValues(start = hPad, end = hPad, top = 6.dp, bottom = bottomChromePadding + 84.dp),
                                             verticalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
                                             adaptiveGridItems(
@@ -213,34 +272,35 @@ fun FileStationScreen(
                 FloatingActionButton(
                     onClick = { showCreateFolderDialog = true },
                     shape = CircleShape,
-                    containerColor = SynologyBlue,
+                    containerColor = syno.accent,
                     contentColor = Color.White,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(16.dp)
+                        .padding(end = 16.dp, bottom = bottomChromePadding + 14.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Thêm thư mục")
+                    Icon(Icons.Rounded.Add, contentDescription = "Thêm thư mục")
                 }
             }
 
-            // Floating Clipboard Action Bar
+            // Floating Liquid Glass Clipboard Action Bar
             AnimatedVisibility(
                 visible = clipboard != null,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(16.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomChromePadding + 14.dp)
                     .widthIn(max = 560.dp),
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
             ) {
                 clipboard?.let { clip ->
-                    SynoCard(
-                        containerColor = syno.chromeSurface,
-                        borderColor = syno.accentBright.copy(alpha = 0.45f),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    AppleGlassSurface(
+                        shape = RoundedCornerShape(22.dp),
+                        tinted = syno.chromeElevated
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -248,18 +308,18 @@ fun FileStationScreen(
                                 modifier = Modifier.weight(1f),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = if (clip.isCut) Icons.Default.ContentCut else Icons.Default.ContentCopy,
-                                    contentDescription = null,
+                                SynoIconBadgeTile(
+                                    icon = if (clip.isCut) Icons.Rounded.ContentCut else Icons.Rounded.ContentCopy,
                                     tint = syno.accentBright,
-                                    modifier = Modifier.size(22.dp)
+                                    size = 36.dp,
+                                    iconSize = 18.dp
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
                                         text = if (clip.isCut) "Đang cắt: ${clip.item.name}" else "Đang sao chép: ${clip.item.name}",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = syno.textPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -277,17 +337,18 @@ fun FileStationScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Button(
                                     onClick = { viewModel.pasteClipboard() },
-                                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White),
-                                    shape = RoundedCornerShape(20.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White),
+                                    shape = CircleShape,
+                                    modifier = Modifier.heightIn(min = 44.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                 ) {
-                                    Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(15.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Dán", fontSize = 12.sp)
+                                    Icon(Icons.Rounded.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Dán", fontSize = 13.sp)
                                 }
                                 Spacer(modifier = Modifier.width(4.dp))
-                                IconButton(onClick = { viewModel.clearClipboard() }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Hủy", tint = syno.textSecondary)
+                                IconButton(onClick = { viewModel.clearClipboard() }, modifier = Modifier.size(44.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Hủy", tint = syno.textSecondary)
                                 }
                             }
                         }
@@ -299,7 +360,7 @@ fun FileStationScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 76.dp, start = 16.dp, end = 16.dp)
+                    .padding(bottom = bottomChromePadding + 78.dp, start = 16.dp, end = 16.dp)
             )
         }
     }
@@ -330,10 +391,10 @@ fun FileStationScreen(
     shareLink?.let { link ->
         AlertDialog(
             onDismissRequest = { viewModel.dismissShareDialog() },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Link, contentDescription = null, tint = syno.accentBright)
+                    Icon(Icons.Rounded.Link, contentDescription = null, tint = syno.accentBright)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Liên kết chia sẻ", color = syno.textPrimary, fontWeight = FontWeight.Bold)
                 }
@@ -354,8 +415,8 @@ fun FileStationScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
                         color = syno.cardInner,
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, syno.borderSubtle),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(0.6.dp, syno.separator),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -363,7 +424,7 @@ fun FileStationScreen(
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
                             color = syno.textPrimary,
-                            modifier = Modifier.padding(10.dp)
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
                 }
@@ -376,9 +437,10 @@ fun FileStationScreen(
                             clipboardMgr?.setPrimaryClip(ClipData.newPlainText("Share Link", link.url))
                             Toast.makeText(context, "Đã sao chép liên kết vào bộ nhớ tạm", Toast.LENGTH_SHORT).show()
                         },
-                        shape = RoundedCornerShape(24.dp)
+                        shape = CircleShape,
+                        modifier = Modifier.heightIn(min = 44.dp)
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Sao chép")
                     }
@@ -393,17 +455,18 @@ fun FileStationScreen(
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Chia sẻ liên kết qua:"))
                         },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                        shape = CircleShape,
+                        modifier = Modifier.heightIn(min = 44.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Chia sẻ")
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.dismissShareDialog() }) {
+                TextButton(onClick = { viewModel.dismissShareDialog() }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Đóng")
                 }
             }
@@ -413,7 +476,7 @@ fun FileStationScreen(
     if (showCreateFolderDialog) {
         AlertDialog(
             onDismissRequest = { showCreateFolderDialog = false },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text("Tạo thư mục mới", color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
@@ -422,7 +485,7 @@ fun FileStationScreen(
                     label = { Text("Tên thư mục") },
                     singleLine = true,
                     colors = synoOutlinedTextFieldColors(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -435,14 +498,15 @@ fun FileStationScreen(
                             showCreateFolderDialog = false
                         }
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                 ) {
                     Text("Tạo")
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showCreateFolderDialog = false }, shape = RoundedCornerShape(24.dp)) {
+                OutlinedButton(onClick = { showCreateFolderDialog = false }, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -452,7 +516,7 @@ fun FileStationScreen(
     itemToRename?.let { item ->
         AlertDialog(
             onDismissRequest = { itemToRename = null },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text("Đổi tên", color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
@@ -460,7 +524,7 @@ fun FileStationScreen(
                     onValueChange = { renameText = it },
                     singleLine = true,
                     colors = synoOutlinedTextFieldColors(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -472,14 +536,15 @@ fun FileStationScreen(
                             itemToRename = null
                         }
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                 ) {
                     Text("Lưu")
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { itemToRename = null }, shape = RoundedCornerShape(24.dp)) {
+                OutlinedButton(onClick = { itemToRename = null }, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -489,7 +554,7 @@ fun FileStationScreen(
     itemToDelete?.let { item ->
         AlertDialog(
             onDismissRequest = { itemToDelete = null },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text("Xác nhận xóa", color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = { Text("Bạn có chắc chắn muốn xóa \"${item.name}\" không?", color = syno.textSecondary) },
             confirmButton = {
@@ -498,14 +563,15 @@ fun FileStationScreen(
                         viewModel.deleteItem(item)
                         itemToDelete = null
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.signalRed, contentColor = Color.White)
                 ) {
                     Text("Xóa")
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { itemToDelete = null }, shape = RoundedCornerShape(24.dp)) {
+                OutlinedButton(onClick = { itemToDelete = null }, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -528,24 +594,17 @@ fun FileRowItem(
     val syno = SynoTheme.colors
     var expandedMenu by remember { mutableStateOf(false) }
 
-    val iconTint = when {
-        file.isdir -> SynologyAmber
-        file.isVideo -> SynologyRose
-        file.isAudio -> SynologyEmerald
-        file.isImage -> SynoBlueBright
-        else -> SynologyBlueLight
-    }
-    val iconVec = when {
-        file.isdir -> Icons.Default.Folder
-        file.isVideo -> Icons.Default.Videocam
-        file.isAudio -> Icons.Default.AudioFile
-        file.isImage -> Icons.Default.Image
-        else -> Icons.Outlined.InsertDriveFile
+    val (iconTint, iconVec) = when {
+        file.isdir -> syno.signalOrange to Icons.Rounded.Folder
+        file.isVideo -> syno.signalRed to Icons.Rounded.Videocam
+        file.isAudio -> syno.signalGreen to Icons.Rounded.AudioFile
+        file.isImage -> syno.signalTeal to Icons.Rounded.Image
+        else -> syno.signalBlue to Icons.Rounded.Description
     }
 
     SynoCard(
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -556,20 +615,13 @@ fun FileRowItem(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(iconTint.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = iconVec,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
+                SynoIconBadgeTile(
+                    icon = iconVec,
+                    tint = iconTint,
+                    size = 40.dp,
+                    cornerRadius = 11.dp,
+                    iconSize = 22.dp
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
                     Text(
@@ -582,20 +634,22 @@ fun FileRowItem(
                     )
                     Text(
                         text = if (file.isdir) "Thư mục" else "${file.size / 1024} KB",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = syno.textSecondary
+                        style = SynoCaption03.copy(
+                            color = syno.textSecondary,
+                            fontFeatureSettings = "tnum"
+                        )
                     )
                 }
             }
 
             Box {
-                IconButton(onClick = { expandedMenu = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Tùy chọn", tint = syno.textSecondary)
+                IconButton(onClick = { expandedMenu = true }, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = "Tùy chọn", tint = syno.textSecondary)
                 }
                 DropdownMenu(
                     expanded = expandedMenu,
                     onDismissRequest = { expandedMenu = false },
-                    containerColor = syno.chromeSurface
+                    containerColor = syno.chromeElevated
                 ) {
                     if (!file.isdir) {
                         DropdownMenuItem(
@@ -604,7 +658,7 @@ fun FileRowItem(
                                 expandedMenu = false
                                 onDownload()
                             },
-                            leadingIcon = { Icon(Icons.Default.Download, contentDescription = null, tint = syno.accentBright) }
+                            leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null, tint = syno.accentBright) }
                         )
                         if (onEdit != null) {
                             DropdownMenuItem(
@@ -613,7 +667,7 @@ fun FileRowItem(
                                     expandedMenu = false
                                     onEdit()
                                 },
-                                leadingIcon = { Icon(Icons.Default.EditNote, contentDescription = null) }
+                                leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) }
                             )
                         }
                         DropdownMenuItem(
@@ -622,9 +676,9 @@ fun FileRowItem(
                                 expandedMenu = false
                                 onShareLink()
                             },
-                            leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) }
                         )
-                        HorizontalDivider(color = syno.borderSubtle)
+                        HorizontalDivider(color = syno.separator)
                     }
 
                     DropdownMenuItem(
@@ -633,7 +687,7 @@ fun FileRowItem(
                             expandedMenu = false
                             onCut()
                         },
-                        leadingIcon = { Icon(Icons.Default.ContentCut, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Rounded.ContentCut, contentDescription = null) }
                     )
                     DropdownMenuItem(
                         text = { Text("Sao chép") },
@@ -641,7 +695,7 @@ fun FileRowItem(
                             expandedMenu = false
                             onCopy()
                         },
-                        leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) }
                     )
                     DropdownMenuItem(
                         text = { Text("Đổi tên") },
@@ -649,16 +703,16 @@ fun FileRowItem(
                             expandedMenu = false
                             onRename()
                         },
-                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) }
                     )
-                    HorizontalDivider(color = syno.borderSubtle)
+                    HorizontalDivider(color = syno.separator)
                     DropdownMenuItem(
-                        text = { Text("Xóa", color = SynologyRose) },
+                        text = { Text("Xóa", color = syno.signalRed) },
                         onClick = {
                             expandedMenu = false
                             onDelete()
                         },
-                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = SynologyRose) }
+                        leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = syno.signalRed) }
                     )
                 }
             }

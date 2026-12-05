@@ -3,7 +3,7 @@ package com.khoavo.kvsynology.presentation.packages
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.PackageItem
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -27,6 +28,7 @@ fun PackageScreen(
     val packagesState by viewModel.packagesState.collectAsState()
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     SynoAmbientBackground {
@@ -36,8 +38,8 @@ fun PackageScreen(
                 subtitle = "Các gói Synology DSM đã cài đặt",
                 onOpenDrawer = onOpenDrawer,
                 actions = {
-                    IconButton(onClick = { viewModel.loadPackages() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Làm mới", tint = syno.textPrimary)
+                    IconButton(onClick = { viewModel.loadPackages() }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Làm mới", tint = syno.textPrimary)
                     }
                 }
             )
@@ -47,7 +49,7 @@ fun PackageScreen(
                     is UiState.Loading -> SynoStateLoading()
                     is UiState.Empty -> SynoStateEmpty(
                         message = "Không có ứng dụng nào được cài đặt",
-                        icon = Icons.Default.Apps
+                        icon = Icons.Rounded.Apps
                     )
                     is UiState.Error -> SynoStateError(
                         message = state.message,
@@ -57,7 +59,7 @@ fun PackageScreen(
                         SynoResponsiveContentContainer {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 adaptiveGridItems(
@@ -94,35 +96,38 @@ fun PackageRow(
 ) {
     val syno = SynoTheme.colors
     val isRunning = pkg.status == "running"
-    SynoCard(contentPadding = PaddingValues(14.dp)) {
+    SynoCard(contentPadding = PaddingValues(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Default.Apps,
-                    contentDescription = null,
-                    modifier = Modifier.size(30.dp),
-                    tint = syno.accentBright
+                SynoIconBadgeTile(
+                    icon = Icons.Rounded.Apps,
+                    tint = syno.signalPurple,
+                    size = 38.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 20.dp
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
                         pkg.name,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
                         color = syno.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "v${pkg.version} • ${pkg.maintainer}",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = syno.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -133,24 +138,27 @@ fun PackageRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SynoStatusBadge(
                     text = if (isRunning) "Chạy" else "Dừng",
-                    color = if (isRunning) SynologyEmerald else syno.textSecondary
+                    color = if (isRunning) syno.signalGreen else syno.textSecondary,
+                    icon = if (isRunning) Icons.Rounded.PlayCircle else Icons.Rounded.PauseCircle
                 )
-                Spacer(modifier = Modifier.width(4.dp))
                 if (onOpenDocker != null) {
-                    IconButton(onClick = onOpenDocker, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = onOpenDocker, modifier = Modifier.size(44.dp)) {
                         Icon(
-                            imageVector = Icons.Default.Layers,
+                            imageVector = Icons.Rounded.Layers,
                             contentDescription = "Mở trong Docker",
                             tint = syno.accentBright,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
-                IconButton(onClick = { onToggle(if (isRunning) "stop" else "start") }, modifier = Modifier.size(34.dp)) {
+                IconButton(
+                    onClick = { onToggle(if (isRunning) "stop" else "start") },
+                    modifier = Modifier.size(44.dp)
+                ) {
                     Icon(
-                        imageVector = if (isRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
+                        imageVector = if (isRunning) Icons.Rounded.StopCircle else Icons.Rounded.PlayArrow,
                         contentDescription = if (isRunning) "Dừng" else "Khởi chạy",
-                        tint = if (isRunning) SynologyRose else SynologyEmerald,
+                        tint = if (isRunning) syno.signalRed else syno.signalGreen,
                         modifier = Modifier.size(22.dp)
                     )
                 }

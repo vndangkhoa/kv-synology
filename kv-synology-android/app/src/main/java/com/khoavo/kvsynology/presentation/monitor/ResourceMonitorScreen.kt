@@ -1,25 +1,23 @@
 package com.khoavo.kvsynology.presentation.monitor
 
 import android.widget.Toast
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -27,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.DsmProcess
 import com.khoavo.kvsynology.domain.model.SystemUtilization
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -42,6 +41,7 @@ fun ResourceMonitorScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
     val context = LocalContext.current
 
@@ -66,8 +66,6 @@ fun ResourceMonitorScreen(
 
     SynoAmbientBackground {
         if (windowState.isTabletop) {
-            // Tabletop Posture: Top half shows live gauges + CPU history chart;
-            // Bottom half below hinge shows Search + Filters + Process Explorer.
             Column(modifier = Modifier.fillMaxSize()) {
                 val topMax = if (windowState.hingeTopDp > 0f) windowState.hingeTopDp.dp else 340.dp
                 Column(
@@ -79,8 +77,8 @@ fun ResourceMonitorScreen(
                         title = strings.resourceMonitor,
                         onOpenDrawer = onOpenDrawer,
                         actions = {
-                            IconButton(onClick = { viewModel.loadData() }) {
-                                Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                            IconButton(onClick = { viewModel.loadData() }, modifier = Modifier.size(44.dp)) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                             }
                         }
                     )
@@ -89,17 +87,18 @@ fun ResourceMonitorScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = hPad, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             Column(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                MonitorGaugeCard("CPU", telemetry.cpuPercent, SynoBlueBright)
-                                MonitorGaugeCard("RAM", telemetry.memoryPercent, SynologyEmerald)
+                                MonitorGaugeCard("CPU", telemetry.cpuPercent, syno.signalBlue)
+                                MonitorGaugeCard("RAM", telemetry.memoryPercent, syno.signalGreen)
                             }
                             MonitorHistoryChartCard(
                                 history = history,
+                                currentCpu = telemetry.cpuPercent,
                                 chartHeight = 112.dp,
                                 modifier = Modifier.weight(1.2f)
                             )
@@ -127,6 +126,7 @@ fun ResourceMonitorScreen(
                         telemetry = telemetry,
                         history = history,
                         hPad = hPad,
+                        bottomPadding = bottomChromePadding + 16.dp,
                         columns = windowState.cardGridColumns,
                         isTwoPaneTop = false,
                         processSectionTitle = strings.processExplorer,
@@ -142,8 +142,8 @@ fun ResourceMonitorScreen(
                     subtitle = "Hiệu năng phần cứng & quản lý tiến trình",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.loadData() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadData() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
@@ -166,6 +166,7 @@ fun ResourceMonitorScreen(
                         telemetry = telemetry,
                         history = history,
                         hPad = hPad,
+                        bottomPadding = bottomChromePadding + 16.dp,
                         columns = windowState.cardGridColumns,
                         isTwoPaneTop = windowState.isTwoPane,
                         processSectionTitle = strings.processExplorer,
@@ -180,7 +181,7 @@ fun ResourceMonitorScreen(
     processToKill?.let { proc ->
         AlertDialog(
             onDismissRequest = { processToKill = null },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text(strings.killConfirmTitle, color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = { Text("${strings.killConfirmMsg} '${proc.name}' (PID: ${proc.pid})?", color = syno.textSecondary) },
             confirmButton = {
@@ -193,14 +194,19 @@ fun ResourceMonitorScreen(
                             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         }
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.signalRed, contentColor = Color.White)
                 ) {
                     Text(strings.killProcess)
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { processToKill = null }, shape = RoundedCornerShape(24.dp)) {
+                OutlinedButton(
+                    onClick = { processToKill = null },
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) {
                     Text(strings.cancel)
                 }
             }
@@ -210,24 +216,25 @@ fun ResourceMonitorScreen(
     inspectedProcess?.let { proc ->
         AlertDialog(
             onDismissRequest = { inspectedProcess = null },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text("${strings.processDetails}: ${proc.name}", color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("PID: ${proc.pid}", fontWeight = FontWeight.Bold, color = syno.textPrimary)
                     Text("Người dùng sở hữu: ${proc.user}", color = syno.textSecondary)
                     Text("Trạng thái: ${proc.status}", color = syno.textSecondary)
-                    Text("Tải CPU: ${proc.cpu}%", color = SynoBlueBright, fontWeight = FontWeight.SemiBold)
+                    Text("Tải CPU: ${proc.cpu}%", color = syno.signalBlue, fontWeight = FontWeight.SemiBold)
                     val ramMB = (proc.memory / (1024 * 1024)).toInt()
                     val ramText = if (ramMB >= 1024) String.format("%.1f GB", ramMB / 1024.0) else "$ramMB MB"
-                    Text("Bộ nhớ RAM: $ramText", color = SynologyEmerald, fontWeight = FontWeight.SemiBold)
+                    Text("Bộ nhớ RAM: $ramText", color = syno.signalGreen, fontWeight = FontWeight.SemiBold)
                 }
             },
             confirmButton = {
                 Button(
                     onClick = { inspectedProcess = null },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                 ) {
                     Text(strings.close)
                 }
@@ -254,6 +261,7 @@ private fun MonitorProcessList(
     telemetry: SystemUtilization,
     history: List<SystemUtilization>,
     hPad: Dp,
+    bottomPadding: Dp,
     columns: Int,
     isTwoPaneTop: Boolean,
     processSectionTitle: String,
@@ -264,7 +272,7 @@ private fun MonitorProcessList(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (includeTopTelemetry) {
@@ -274,18 +282,19 @@ private fun MonitorProcessList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            MonitorGaugeCard("CPU", telemetry.cpuPercent, SynoBlueBright)
-                            MonitorGaugeCard("RAM", telemetry.memoryPercent, SynologyEmerald)
+                            MonitorGaugeCard("CPU", telemetry.cpuPercent, syno.signalBlue)
+                            MonitorGaugeCard("RAM", telemetry.memoryPercent, syno.signalGreen)
                         }
                         MonitorHistoryChartCard(
                             history = history,
-                            chartHeight = 128.dp,
+                            currentCpu = telemetry.cpuPercent,
+                            chartHeight = 132.dp,
                             modifier = Modifier.weight(1.3f).fillMaxHeight()
                         )
                     }
@@ -294,25 +303,29 @@ private fun MonitorProcessList(
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         MonitorGaugeCard(
                             label = "CPU",
                             percent = telemetry.cpuPercent,
-                            color = SynoBlueBright,
+                            color = syno.signalBlue,
                             modifier = Modifier.weight(1f)
                         )
                         MonitorGaugeCard(
                             label = "RAM",
                             percent = telemetry.memoryPercent,
-                            color = SynologyEmerald,
+                            color = syno.signalGreen,
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
                 item {
-                    MonitorHistoryChartCard(history = history, chartHeight = 96.dp)
+                    MonitorHistoryChartCard(
+                        history = history,
+                        currentCpu = telemetry.cpuPercent,
+                        chartHeight = 104.dp
+                    )
                 }
             }
         }
@@ -388,7 +401,7 @@ private fun MonitorProcessList(
             }
             is UiState.Empty -> {
                 item {
-                    SynoStateEmpty(message = "Không tìm thấy tiến trình nào", icon = Icons.Default.Memory)
+                    SynoStateEmpty(message = "Không tìm thấy tiến trình nào", icon = Icons.Rounded.Memory)
                 }
             }
             is UiState.Success -> {
@@ -416,7 +429,7 @@ private fun MonitorProcessList(
 
                 if (filtered.isEmpty()) {
                     item {
-                        SynoStateEmpty(message = "Không có tiến trình phù hợp với bộ lọc", icon = Icons.Default.FilterListOff)
+                        SynoStateEmpty(message = "Không có tiến trình phù hợp với bộ lọc", icon = Icons.Rounded.FilterListOff)
                     }
                 } else {
                     adaptiveGridItems(
@@ -450,15 +463,18 @@ private fun MonitorGaugeCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = syno.textSecondary)
-            Text("${percent.toInt()}%", style = SynoTitle03.copy(color = color))
+            Text(
+                text = "${percent.toInt()}%",
+                style = SynoMetricNumber.copy(fontSize = 20.sp, color = color)
+            )
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         LinearProgressIndicator(
             progress = { (percent / 100f).toFloat().coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
+                .clip(CircleShape),
             color = color,
             trackColor = syno.cardInner
         )
@@ -468,17 +484,26 @@ private fun MonitorGaugeCard(
 @Composable
 private fun MonitorHistoryChartCard(
     history: List<SystemUtilization>,
+    currentCpu: Double,
     chartHeight: Dp,
     modifier: Modifier = Modifier
 ) {
     val syno = SynoTheme.colors
     SynoCard(modifier = modifier) {
-        Text(
-            "Lịch sử sử dụng CPU thời gian thực",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = syno.textPrimary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Lịch sử sử dụng CPU",
+                style = SynoTitle02.copy(color = syno.textPrimary)
+            )
+            SynoStatusBadge(
+                text = "${currentCpu.toInt()}%",
+                color = if (currentCpu >= 80) syno.signalRed else syno.signalBlue
+            )
+        }
         Spacer(modifier = Modifier.height(12.dp))
         SparklineChart(
             values = history.map { it.cpuPercent },
@@ -494,26 +519,27 @@ private fun SortButton(label: String, selected: Boolean, desc: Boolean, onClick:
     val syno = SynoTheme.colors
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
+        shape = CircleShape,
         color = if (selected) syno.accentDim else syno.chipUnselectedBg,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) syno.accentBright else syno.borderSubtle)
+        border = BorderStroke(0.6.dp, if (selected) syno.accentBright else syno.separator),
+        modifier = Modifier.heightIn(min = 38.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelSmall,
+                fontSize = 12.sp,
                 color = if (selected) syno.accentBright else syno.textSecondary,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
             )
             if (selected) {
-                Spacer(modifier = Modifier.width(3.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
-                    if (desc) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                    if (desc) Icons.Rounded.ArrowDownward else Icons.Rounded.ArrowUpward,
                     contentDescription = null,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(14.dp),
                     tint = syno.accentBright
                 )
             }
@@ -530,7 +556,7 @@ private fun ProcessCard(
     val syno = SynoTheme.colors
     SynoCard(
         onClick = onInspect,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -549,7 +575,7 @@ private fun ProcessCard(
                     Text(
                         text = process.name,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = syno.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -557,21 +583,22 @@ private fun ProcessCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = RoundedCornerShape(6.dp),
                         color = syno.cardInner
                     ) {
                         Text(
                             text = "PID ${process.pid}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium,
                             color = syno.textSecondary,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "User: ${process.user} • ${process.status}",
+                    text = "${process.user} • ${process.status}",
                     style = MaterialTheme.typography.bodySmall,
                     color = syno.textSecondary,
                     maxLines = 1,
@@ -585,28 +612,32 @@ private fun ProcessCard(
             ) {
                 Text(
                     text = "CPU ${process.cpu}%",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (process.cpu > 10.0) SynologyRose else SynoBlueBright
+                    style = SynoCaption02.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (process.cpu > 10.0) syno.signalRed else syno.signalBlue,
+                        fontFeatureSettings = "tnum"
+                    )
                 )
                 val ramMB = (process.memory / (1024 * 1024)).toInt()
                 val ramText = if (ramMB >= 1024) String.format("RAM %.1f GB", ramMB / 1024.0) else "RAM $ramMB MB"
                 Text(
                     text = ramText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = SynologyEmerald,
-                    fontWeight = FontWeight.Medium
+                    style = SynoCaption03.copy(
+                        color = syno.signalGreen,
+                        fontWeight = FontWeight.Medium,
+                        fontFeatureSettings = "tnum"
+                    )
                 )
             }
 
             IconButton(
                 onClick = onKill,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(44.dp)
             ) {
                 Icon(
-                    Icons.Default.Close,
-                    contentDescription = "Dừng",
-                    tint = SynologyRose,
+                    Icons.Rounded.Close,
+                    contentDescription = "Dừng tiến trình",
+                    tint = syno.signalRed,
                     modifier = Modifier.size(18.dp)
                 )
             }

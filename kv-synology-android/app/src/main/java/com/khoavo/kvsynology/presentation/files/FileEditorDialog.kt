@@ -1,12 +1,12 @@
 package com.khoavo.kvsynology.presentation.files
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,9 +22,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.khoavo.kvsynology.domain.model.FileItem
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
+import com.khoavo.kvsynology.presentation.components.AppleGlassSurface
 import com.khoavo.kvsynology.presentation.components.synoOutlinedTextFieldColors
 import com.khoavo.kvsynology.presentation.theme.SynoTheme
-import com.khoavo.kvsynology.presentation.theme.SynologyBlue
 
 @Composable
 fun FileEditorDialog(
@@ -43,20 +43,19 @@ fun FileEditorDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        AppleGlassSurface(
             modifier = Modifier
                 .fillMaxWidth(if (windowState.isWide) 0.85f else 0.95f)
                 .widthIn(max = 920.dp)
                 .fillMaxHeight(0.90f),
-            shape = RoundedCornerShape(18.dp),
-            color = syno.chromeSurface,
-            border = BorderStroke(1.dp, syno.borderStrong)
+            shape = RoundedCornerShape(22.dp),
+            tinted = syno.chromeElevated
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -82,6 +81,7 @@ fun FileEditorDialog(
                         Text(
                             text = file.path,
                             style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
                             color = syno.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -95,9 +95,10 @@ fun FileEditorDialog(
                                 hasChanges = false
                             },
                             enabled = !isSaving && initialContent != null,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            shape = CircleShape,
+                            modifier = Modifier.heightIn(min = 44.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             if (isSaving) {
                                 CircularProgressIndicator(
@@ -109,7 +110,7 @@ fun FileEditorDialog(
                                 Text("Đang lưu...")
                             } else {
                                 Icon(
-                                    Icons.Default.Save,
+                                    Icons.Rounded.Save,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -118,15 +119,15 @@ fun FileEditorDialog(
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
 
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "Đóng", tint = syno.textSecondary)
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Đóng", tint = syno.textSecondary)
                         }
                     }
                 }
 
-                HorizontalDivider(color = syno.borderSubtle)
+                HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
 
                 if (initialContent == null) {
                     Box(
@@ -160,11 +161,11 @@ fun FileEditorDialog(
                             },
                             modifier = Modifier.fillMaxSize(),
                             colors = synoOutlinedTextFieldColors(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             textStyle = TextStyle(
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 13.sp,
-                                lineHeight = 18.sp,
+                                lineHeight = 19.sp,
                                 color = syno.textPrimary
                             ),
                             placeholder = { Text("Nội dung tệp trống...") }

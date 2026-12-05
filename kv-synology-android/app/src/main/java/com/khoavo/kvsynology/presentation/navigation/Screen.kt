@@ -3,8 +3,10 @@ package com.khoavo.kvsynology.presentation.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.khoavo.kvsynology.presentation.i18n.AppStrings
+import com.khoavo.kvsynology.presentation.theme.SynoSemanticPalette
 
 sealed class Screen(
     val route: String,
@@ -52,6 +54,26 @@ sealed class Screen(
         Snmp -> strings.snmp
         Terminal -> strings.terminal
         Mcp -> strings.mcp
+    }
+
+    fun badgeColor(syno: SynoSemanticPalette): Color = when (this) {
+        Dashboard -> syno.signalBlue
+        Files -> syno.signalOrange
+        Docker -> syno.signalTeal
+        Download -> syno.signalGreen
+        Storage -> syno.signalPurple
+        Monitor -> syno.signalBlue
+        Packages -> syno.signalPurple
+        Services -> syno.signalTeal
+        ReverseProxy -> syno.signalBlue
+        Firewall -> syno.signalRed
+        Permissions -> syno.signalGreen
+        Notifications -> syno.signalOrange
+        Traffic -> syno.signalTeal
+        Snmp -> syno.signalOrange
+        Terminal -> syno.textPrimary
+        Mcp -> syno.signalPurple
+        Settings, Login -> syno.textSecondary
     }
 
     companion object {

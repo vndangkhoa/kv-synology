@@ -9,7 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.FirewallRule
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -34,6 +35,7 @@ fun FirewallScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val firewallState by viewModel.firewallState.collectAsState()
@@ -48,8 +50,8 @@ fun FirewallScreen(
                     subtitle = "Quản lý quy tắc cổng & truy cập mạng",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.loadData() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadData() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
@@ -63,13 +65,13 @@ fun FirewallScreen(
                         )
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Chưa có dữ liệu tường lửa",
-                            icon = Icons.Default.Security
+                            icon = Icons.Rounded.Security
                         )
                         is UiState.Success -> {
                             SynoResponsiveContentContainer {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 84.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     item {
@@ -81,26 +83,31 @@ fun FirewallScreen(
                                             ) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .padding(end = 8.dp)
                                                 ) {
-                                                    Icon(
-                                                        Icons.Default.Security,
-                                                        contentDescription = null,
-                                                        tint = if (state.data.enabled) SynologyEmerald else SynologyRose
+                                                    SynoIconBadgeTile(
+                                                        icon = Icons.Rounded.Security,
+                                                        tint = if (state.data.enabled) syno.signalGreen else syno.signalRed,
+                                                        size = 38.dp,
+                                                        cornerRadius = 10.dp,
+                                                        iconSize = 20.dp
                                                     )
                                                     Spacer(modifier = Modifier.width(12.dp))
                                                     Column {
-                                                        Text(strings.firewallStatus, fontWeight = FontWeight.Bold, color = syno.textPrimary)
+                                                        Text(strings.firewallStatus, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = syno.textPrimary)
                                                         Text(
                                                             if (state.data.enabled) strings.firewallActive else strings.firewallInactive,
-                                                            fontSize = 12.sp,
+                                                            fontSize = 13.sp,
                                                             color = syno.textSecondary
                                                         )
                                                     }
                                                 }
                                                 SynoStatusBadge(
                                                     text = if (state.data.enabled) strings.running else strings.stopped,
-                                                    color = if (state.data.enabled) SynologyEmerald else SynologyRose
+                                                    color = if (state.data.enabled) syno.signalGreen else syno.signalRed,
+                                                    icon = if (state.data.enabled) Icons.Rounded.Shield else Icons.Rounded.GppBad
                                                 )
                                             }
                                         }
@@ -135,13 +142,13 @@ fun FirewallScreen(
             FloatingActionButton(
                 onClick = { showAddDialog = true },
                 shape = CircleShape,
-                containerColor = SynologyBlue,
+                containerColor = syno.accent,
                 contentColor = Color.White,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                    .padding(end = 16.dp, bottom = bottomChromePadding + 14.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = strings.addRule)
+                Icon(Icons.Rounded.Add, contentDescription = strings.addRule)
             }
         }
     }
@@ -197,7 +204,7 @@ fun FirewallRuleDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = {
             Text(
                 if (initialRule == null) strings.addRule else strings.editRule,
@@ -218,12 +225,12 @@ fun FirewallRuleDialog(
                     label = { Text(strings.ruleName) },
                     placeholder = { Text("DSM Admin Web UI") },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
 
-                Text(strings.selectFromRunningService, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = syno.textSecondary)
+                Text(strings.selectFromRunningService, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = syno.textSecondary)
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -245,7 +252,7 @@ fun FirewallRuleDialog(
                     onValueChange = { ports = it },
                     label = { Text("${strings.port} (all / 80, 443, 5001)") },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -290,7 +297,7 @@ fun FirewallRuleDialog(
                     onValueChange = { source = it },
                     label = { Text(strings.sourceIp) },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -314,14 +321,15 @@ fun FirewallRuleDialog(
                         onConfirm(rule)
                     }
                 },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
                 Text(strings.saveRule)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) {
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text(strings.cancel)
             }
         }
@@ -340,7 +348,7 @@ fun FirewallRuleCard(
     val isAllow = rule.action.lowercase() == "allow"
     SynoCard(
         onClick = onClick,
-        contentPadding = PaddingValues(14.dp)
+        contentPadding = PaddingValues(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -349,17 +357,20 @@ fun FirewallRuleCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f).padding(end = 6.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 6.dp)
             ) {
                 SynoStatusBadge(
                     text = if (isAllow) "ALLOW" else "DENY",
-                    color = if (isAllow) SynologyEmerald else SynologyRose
+                    color = if (isAllow) syno.signalGreen else syno.signalRed,
+                    icon = if (isAllow) Icons.Rounded.CheckCircle else Icons.Rounded.Block
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     rule.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
                     color = syno.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -371,8 +382,8 @@ fun FirewallRuleCard(
                     checked = rule.enabled,
                     onCheckedChange = onToggle
                 )
-                IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Xóa", tint = SynologyRose, modifier = Modifier.size(19.dp))
+                IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Xóa", tint = syno.signalRed, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -397,18 +408,20 @@ fun FirewallRuleCard(
         }
 
         FlowRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Surface(shape = RoundedCornerShape(6.dp), color = syno.cardInner) {
-                Text("Cổng: $displayPort", fontSize = 11.sp, color = syno.textSecondary, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+            Surface(shape = RoundedCornerShape(8.dp), color = syno.cardInner) {
+                Text("Cổng: $displayPort", fontSize = 12.sp, color = syno.textSecondary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             }
-            Surface(shape = RoundedCornerShape(6.dp), color = syno.cardInner) {
-                Text(rule.protocol.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = syno.accentBright, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+            Surface(shape = RoundedCornerShape(8.dp), color = syno.cardInner) {
+                Text(rule.protocol.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = syno.accentBright, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             }
-            Surface(shape = RoundedCornerShape(6.dp), color = syno.cardInner) {
-                Text("Nguồn: $displaySource", fontSize = 11.sp, color = syno.textSecondary, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+            Surface(shape = RoundedCornerShape(8.dp), color = syno.cardInner) {
+                Text("Nguồn: $displaySource", fontSize = 12.sp, color = syno.textSecondary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             }
         }
     }

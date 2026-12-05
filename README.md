@@ -48,7 +48,7 @@ Furthermore, KV-Synology includes a native **Pure Rust Model Context Protocol (M
 ## ✨ Key Features
 
 - 📱 **Astryx Adaptive UI (Phone / Foldable / Tablet / Desktop)**: Tailored layouts for Phone (`<640px` 5-item BottomNav & 16px touch inputs), Foldable (`640px–1023px` `72px` NavigationRail + dual-pane `.ax-fold-split` across `@media (horizontal-viewport-segments: 2)`), Tablet & Desktop (`>=1024px` collapsible `256px` SideNav across 5 sections), with **Light** (`#F1F4F7`), **OLED Dark** (`#111112`), and **Gemini** (`#131314`) themes.
-- 📲 **Native Android App (`v1.5.8`)**: Companion Android APK supporting Phone, Foldable (`Book` & `Tabletop` postures via WindowManager), and Tablet layouts — downloadable from [`syno.vndns.net/package/kvsynology`](https://syno.vndns.net/package/kvsynology).
+- 📲 **Native Android App (`v1.7.1`)**: Apple HIG & Liquid Glass Android APK supporting Phone, Foldable (`Book` & `Tabletop` postures via WindowManager), Tablet, and Desktop layouts — downloadable from [`syno.vndns.net/package/kvsynology`](https://syno.vndns.net/package/kvsynology).
 - 🔐 **Intelligent QuickConnect & Network Resolution**: Supports LAN IP, DDNS (`*.synology.me`), and QuickConnect IDs (`your-id`). Automatically resolves `global.quickconnect.to` with smart TCP candidate checking and seamless NAT relay fallback (`relay_ip:relay_port`).
 - 📊 **Real-time Dashboard & Monitoring**: Live telemetry for CPU, RAM, Network I/O, Storage pools, temperatures, uptime, hardware specs, PDF health reports, and Telegram digests.
 - 📁 **Enhanced File Station**: Fast tree navigation, in-browser media player (audio/video/images), source code reader with syntax highlighting & line numbers, batch downloads, and public share links.

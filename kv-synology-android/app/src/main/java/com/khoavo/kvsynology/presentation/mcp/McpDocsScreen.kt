@@ -10,7 +10,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.components.*
 import com.khoavo.kvsynology.presentation.theme.*
@@ -41,6 +42,7 @@ fun McpDocsScreen(
     val context = LocalContext.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     var selectedCategory by remember { mutableStateOf("all") }
@@ -180,28 +182,31 @@ fun McpDocsScreen(
                 subtitle = "Model Context Protocol cho AI Agent",
                 onOpenDrawer = onOpenDrawer,
                 actions = {
-                    IconButton(onClick = {
-                        val sampleConfig = """
-                        {
-                          "mcpServers": {
-                            "kv-synology": {
-                              "command": "node",
-                              "args": ["/path/to/kv-synology/mcp/server.js"],
-                              "env": {
-                                "SYNOLOGY_HOST": "192.168.1.52",
-                                "SYNOLOGY_PORT": "5001",
-                                "SYNOLOGY_ACCOUNT": "admin"
+                    IconButton(
+                        onClick = {
+                            val sampleConfig = """
+                            {
+                              "mcpServers": {
+                                "kv-synology": {
+                                  "command": "node",
+                                  "args": ["/path/to/kv-synology/mcp/server.js"],
+                                  "env": {
+                                    "SYNOLOGY_HOST": "192.168.1.52",
+                                    "SYNOLOGY_PORT": "5001",
+                                    "SYNOLOGY_ACCOUNT": "admin"
+                                  }
+                                }
                               }
                             }
-                          }
-                        }
-                        """.trimIndent()
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("MCP Config", sampleConfig)
-                        clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "Đã sao chép mẫu cấu hình MCP Server!", Toast.LENGTH_SHORT).show()
-                    }) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Sao chép cấu hình", tint = syno.textPrimary)
+                            """.trimIndent()
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            val clip = ClipData.newPlainText("MCP Config", sampleConfig)
+                            clipboard.setPrimaryClip(clip)
+                            Toast.makeText(context, "Đã sao chép mẫu cấu hình MCP Server!", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Sao chép cấu hình", tint = syno.textPrimary)
                     }
                 }
             )
@@ -209,7 +214,7 @@ fun McpDocsScreen(
             SynoResponsiveContentContainer(modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
@@ -218,8 +223,8 @@ fun McpDocsScreen(
                             borderColor = syno.accentBright.copy(alpha = 0.28f)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Code, contentDescription = null, tint = syno.accentBright)
-                                Spacer(modifier = Modifier.width(8.dp))
+                                SynoIconBadgeTile(icon = Icons.Rounded.Code, tint = syno.signalPurple)
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Text(
                                     "Model Context Protocol (MCP)",
                                     style = MaterialTheme.typography.titleMedium,
@@ -227,7 +232,7 @@ fun McpDocsScreen(
                                     color = syno.textPrimary
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 "Kết nối Synology NAS của bạn với các mô hình AI thông minh (Claude Desktop, Cursor, Antigravity) thông qua giao thức MCP chuẩn mở.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -300,7 +305,7 @@ private fun McpToolCard(tool: McpToolInfo) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            SynoStatusBadge(text = tool.category.uppercase(), color = SynologyEmerald)
+            SynoStatusBadge(text = tool.category.uppercase(), color = syno.signalGreen)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -312,7 +317,7 @@ private fun McpToolCard(tool: McpToolInfo) {
 
         Spacer(modifier = Modifier.height(10.dp))
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(10.dp),
             color = syno.cardInner,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -320,7 +325,7 @@ private fun McpToolCard(tool: McpToolInfo) {
                 text = "Tham số: ${tool.params}",
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = syno.textSecondary,
                 modifier = Modifier.padding(10.dp)
             )
@@ -338,11 +343,12 @@ private fun McpToolCard(tool: McpToolInfo) {
                     val clip = ClipData.newPlainText("Tool Payload", tool.examplePayload)
                     clipboard.setPrimaryClip(clip)
                     Toast.makeText(context, "Đã sao chép mẫu payload của ${tool.name}!", Toast.LENGTH_SHORT).show()
-                }
+                },
+                modifier = Modifier.heightIn(min = 44.dp)
             ) {
-                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.accentBright)
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Sao chép Payload", color = syno.accentBright, fontSize = 12.sp)
+                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.accentBright)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Sao chép Payload", color = syno.accentBright, fontSize = 13.sp)
             }
         }
     }

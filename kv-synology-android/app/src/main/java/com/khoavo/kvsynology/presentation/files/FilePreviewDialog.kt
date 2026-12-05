@@ -45,6 +45,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.khoavo.kvsynology.domain.model.FileItem
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
+import com.khoavo.kvsynology.presentation.components.AppleGlassSurface
 import com.khoavo.kvsynology.presentation.theme.*
 import kotlinx.coroutines.delay
 
@@ -64,21 +65,20 @@ fun FilePreviewDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        AppleGlassSurface(
             modifier = Modifier
                 .fillMaxWidth(if (windowState.isWide) 0.85f else 0.95f)
                 .widthIn(max = 920.dp)
                 .fillMaxHeight(0.88f),
-            shape = RoundedCornerShape(20.dp),
-            color = syno.chromeSurface,
-            border = BorderStroke(1.dp, syno.borderStrong)
+            shape = RoundedCornerShape(22.dp),
+            tinted = syno.chromeElevated
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Header Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -116,20 +116,20 @@ fun FilePreviewDialog(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (onEdit != null) {
-                            IconButton(onClick = onEdit) {
+                            IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
                                 Icon(Icons.Default.Edit, contentDescription = "Chỉnh sửa", tint = syno.accentBright)
                             }
                         }
-                        IconButton(onClick = onDownload) {
+                        IconButton(onClick = onDownload, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Default.Download, contentDescription = "Tải xuống", tint = syno.textPrimary)
                         }
-                        IconButton(onClick = onDismiss) {
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Default.Close, contentDescription = "Đóng", tint = syno.textSecondary)
                         }
                     }
                 }
 
-                HorizontalDivider(color = syno.borderSubtle)
+                HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
 
                 // Media / Content Area
                 Box(

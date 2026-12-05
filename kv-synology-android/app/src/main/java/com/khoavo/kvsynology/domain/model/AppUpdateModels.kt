@@ -24,6 +24,19 @@ data class VersionChangelog(
 object AppChangelogRegistry {
     val changelogs: List<VersionChangelog> = listOf(
         VersionChangelog(
+            version = "1.7.1",
+            releaseDate = "2026-12-05",
+            highlights = listOf(
+                "Thiết kế lại toàn bộ ứng dụng Android theo chuẩn Apple HIG & Liquid Glass trên Mobile, Foldable, Tablet và Desktop.",
+                "Thanh điều hướng Liquid Glass thích ứng đa thiết bị (Floating capsule tab bar, vertical rail cho máy gập, collapsible sidebar cho Tablet/Desktop).",
+                "Chuẩn hóa độ tương phản Light/OLED Dark, kiểu số tabular (`tnum`) và kiểm chứng trực quan toàn bộ 18 màn hình."
+            ),
+            details = listOf(
+                "Tối ưu header 2 dòng iOS Large Title trên điện thoại và bố cục 2–3 cột trên Tablet/Desktop.",
+                "Sửa độ mờ nền NotificationsPopup, bổ sung trạng thái rỗng cho Traffic NIC và căn chỉnh vị trí mặc định bong bóng AI."
+            )
+        ),
+        VersionChangelog(
             version = "1.5.8",
             releaseDate = "2026-11-22",
             highlights = listOf(

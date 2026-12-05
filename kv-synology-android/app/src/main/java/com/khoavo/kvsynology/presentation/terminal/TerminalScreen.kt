@@ -11,8 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.components.SynoAmbientBackground
 import com.khoavo.kvsynology.presentation.components.SynoScreenTopBar
@@ -40,6 +41,7 @@ fun TerminalScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val lines by viewModel.outputLines.collectAsState()
     val sshStatus by viewModel.sshStatus.collectAsState()
     var inputCmd by remember { mutableStateOf("") }
@@ -72,31 +74,24 @@ fun TerminalScreen(
                 onConnectClick = { showSshDialog = true }
             )
 
-            // Upper console pane (also respects Tabletop hinge height)
+            // Upper console pane (respects Tabletop hinge height)
             LazyColumn(
                 state = listState,
-                modifier = if (windowState.isTabletop && windowState.hingeTopDp > 0f) {
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .background(syno.terminalBg)
-                        .padding(14.dp)
-                } else {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .background(syno.terminalBg)
-                        .padding(14.dp)
-                },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(syno.terminalBg)
+                    .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 items(lines) { line ->
                     val isPrompt = line.matches(Regex("^\\S+@\\S+:.+\\$ .*"))
                     Text(
                         text = line,
-                        color = if (isPrompt) SynologyEmerald else Color(0xFFC9D1D9),
+                        color = if (isPrompt) syno.terminalPrompt else syno.terminalText,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
                     )
                 }
             }
@@ -105,13 +100,13 @@ fun TerminalScreen(
                 Spacer(modifier = Modifier.height(windowState.hingeHeightDp.dp))
             }
 
-            // Quick Command Chips + Input Bar
+            // Quick Command Chips + Input Bar (clears floating bottom bar cleanly)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = syno.terminalToolbarBg
             ) {
-                Column {
-                    HorizontalDivider(color = syno.borderSubtle)
+                Column(modifier = Modifier.padding(bottom = bottomChromePadding)) {
+                    HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
                     LazyRow(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -121,17 +116,22 @@ fun TerminalScreen(
                         items(quickCommands) { cmd ->
                             Surface(
                                 onClick = { viewModel.executeCommand(cmd) },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = syno.cardInner,
-                                border = BorderStroke(1.dp, syno.borderSubtle)
+                                border = BorderStroke(0.6.dp, syno.separator),
+                                modifier = Modifier.heightIn(min = 38.dp)
                             ) {
-                                Text(
-                                    text = cmd,
-                                    fontSize = 11.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = syno.textPrimary,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = cmd,
+                                        fontSize = 12.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        color = syno.textPrimary
+                                    )
+                                }
                             }
                         }
                     }
@@ -145,18 +145,18 @@ fun TerminalScreen(
                         OutlinedTextField(
                             value = inputCmd,
                             onValueChange = { inputCmd = it },
-                            placeholder = { Text(strings.typeCommand, fontSize = 13.sp) },
+                            placeholder = { Text(strings.typeCommand, fontSize = 13.sp, color = syno.textTertiary) },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = syno.textPrimary,
-                                unfocusedTextColor = syno.textPrimary,
+                                focusedTextColor = syno.terminalText,
+                                unfocusedTextColor = syno.terminalText,
                                 focusedContainerColor = syno.terminalBg,
                                 unfocusedContainerColor = syno.terminalBg,
-                                focusedBorderColor = SynologyEmerald,
+                                focusedBorderColor = syno.terminalPrompt,
                                 unfocusedBorderColor = syno.borderStrong
                             ),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         IconButton(
@@ -167,11 +167,11 @@ fun TerminalScreen(
                                 }
                             },
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(46.dp)
                                 .clip(CircleShape)
-                                .background(SynologyEmerald.copy(alpha = 0.16f))
+                                .background(syno.terminalPrompt.copy(alpha = 0.18f))
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = strings.sendCommand, tint = SynologyEmerald)
+                            Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = strings.sendCommand, tint = syno.terminalPrompt)
                         }
                     }
                 }
@@ -204,11 +204,11 @@ private fun SshStatusBar(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val (dotColor, text) = when (status) {
-        SshStatus.Checking -> Color.Gray to strings.sshChecking
-        SshStatus.Demo -> Color(0xFFBB86FC) to strings.sshDemo
-        is SshStatus.Connected -> SynologyEmerald to "${strings.sshConnected}: ${status.user}@${status.host}:${status.port}"
-        SshStatus.AuthRequired -> Color(0xFFFFB74D) to "${strings.sshAuthRequired} — ${strings.sshEnableHint}"
-        is SshStatus.Unavailable -> SynologyRose to "${strings.sshUnavailable}: ${status.reason}"
+        SshStatus.Checking -> syno.textTertiary to strings.sshChecking
+        SshStatus.Demo -> syno.signalPurple to strings.sshDemo
+        is SshStatus.Connected -> syno.signalGreen to "${strings.sshConnected}: ${status.user}@${status.host}:${status.port}"
+        SshStatus.AuthRequired -> syno.signalOrange to "${strings.sshAuthRequired} — ${strings.sshEnableHint}"
+        is SshStatus.Unavailable -> syno.signalRed to "${strings.sshUnavailable}: ${status.reason}"
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -231,18 +231,18 @@ private fun SshStatusBar(
                 Text(
                     text = text,
                     color = syno.textPrimary,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier.weight(1f),
                     maxLines = 2
                 )
                 if (status !is SshStatus.Connected && status !is SshStatus.Demo) {
-                    IconButton(onClick = onConnectClick, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Key, contentDescription = "SSH", tint = SynologyEmerald)
+                    IconButton(onClick = onConnectClick, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Rounded.Key, contentDescription = "SSH", tint = syno.terminalPrompt)
                     }
                 }
             }
-            HorizontalDivider(color = syno.borderSubtle)
+            HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
         }
     }
 }
@@ -266,7 +266,7 @@ private fun SshConnectDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = { Text(title, fontWeight = FontWeight.Bold, color = syno.textPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -276,7 +276,7 @@ private fun SshConnectDialog(
                     label = { Text(passwordLabel) },
                     singleLine = true,
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth()
@@ -287,11 +287,11 @@ private fun SshConnectDialog(
                     label = { Text(portLabel) },
                     singleLine = true,
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
-                error?.let { Text(it, color = SynologyRose, fontSize = 12.sp) }
+                error?.let { Text(it, color = syno.signalRed, fontSize = 12.sp) }
             }
         },
         confirmButton = {
@@ -304,14 +304,15 @@ private fun SshConnectDialog(
                         else -> onConfirm(password, port)
                     }
                 },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
                 Text(connectLabel)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) { Text(cancelLabel) }
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) { Text(cancelLabel) }
         }
     )
 }

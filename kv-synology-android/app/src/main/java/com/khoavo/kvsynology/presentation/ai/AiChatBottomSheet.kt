@@ -13,9 +13,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.ChatMessage
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
+import com.khoavo.kvsynology.presentation.components.SynoIconBadgeTile
 import com.khoavo.kvsynology.presentation.components.synoOutlinedTextFieldColors
 import com.khoavo.kvsynology.presentation.theme.*
 
@@ -61,7 +62,7 @@ fun AiChatBottomSheet(
         Surface(
             modifier = sheetModifier,
             color = syno.canvas,
-            border = if (windowState.isWide) BorderStroke(1.dp, syno.borderStrong) else null
+            border = if (windowState.isWide) BorderStroke(0.8.dp, syno.glassBorder) else null
         ) {
             Column(
                 modifier = Modifier
@@ -71,33 +72,26 @@ fun AiChatBottomSheet(
                     .imePadding()
             ) {
                 // Header
-                Surface(color = syno.chromeSurface) {
+                Surface(color = syno.glassSurface) {
                     Column {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                IconButton(onClick = onDismiss) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại", tint = syno.textPrimary)
+                                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Quay lại", tint = syno.textPrimary)
                                 }
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(CircleShape)
-                                        .background(syno.accentDim),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = syno.accentBright,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                SynoIconBadgeTile(
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    tint = syno.accentBright,
+                                    size = 36.dp,
+                                    cornerRadius = 10.dp,
+                                    iconSize = 18.dp
+                                )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
@@ -114,15 +108,15 @@ fun AiChatBottomSheet(
                                 }
                             }
                             Row {
-                                IconButton(onClick = { viewModel.clearHistory() }) {
-                                    Icon(Icons.Default.DeleteSweep, contentDescription = "Xóa lịch sử", tint = syno.textSecondary)
+                                IconButton(onClick = { viewModel.clearHistory() }, modifier = Modifier.size(44.dp)) {
+                                    Icon(Icons.Rounded.DeleteSweep, contentDescription = "Xóa lịch sử", tint = syno.textSecondary)
                                 }
-                                IconButton(onClick = onDismiss) {
-                                    Icon(Icons.Default.Close, contentDescription = "Đóng", tint = syno.textSecondary)
+                                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Đóng", tint = syno.textSecondary)
                                 }
                             }
                         }
-                        HorizontalDivider(color = syno.borderSubtle)
+                        HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
                     }
                 }
 
@@ -145,31 +139,24 @@ fun AiChatBottomSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(56.dp)
-                                            .clip(CircleShape)
-                                            .background(syno.accentDim),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            Icons.Default.AutoAwesome,
-                                            contentDescription = null,
-                                            tint = syno.accentBright,
-                                            modifier = Modifier.size(30.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    SynoIconBadgeTile(
+                                        icon = Icons.Rounded.AutoAwesome,
+                                        tint = syno.accentBright,
+                                        size = 60.dp,
+                                        cornerRadius = 18.dp,
+                                        iconSize = 30.dp
+                                    )
+                                    Spacer(modifier = Modifier.height(14.dp))
                                     Text(
-                                        "Trợ lý AI sẵn sàng hỗ trợ bạn!",
+                                        "Trợ lý AI sẵn sàng hỗ trợ bạn",
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp,
+                                        fontSize = 17.sp,
                                         color = syno.textPrimary
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         "Chọn một gợi ý bên dưới hoặc đặt câu hỏi trực tiếp.",
-                                        fontSize = 13.sp,
+                                        fontSize = 14.sp,
                                         color = syno.textSecondary
                                     )
                                 }
@@ -207,9 +194,9 @@ fun AiChatBottomSheet(
                 }
 
                 // Bottom Input Dock
-                Surface(color = syno.chromeSurface) {
+                Surface(color = syno.glassSurface) {
                     Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                        HorizontalDivider(color = syno.borderSubtle)
+                        HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
                         LazyRow(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -227,16 +214,21 @@ fun AiChatBottomSheet(
                             items(prompts) { prompt ->
                                 Surface(
                                     onClick = { viewModel.sendMessage(prompt) },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = CircleShape,
                                     color = syno.cardInner,
-                                    border = BorderStroke(1.dp, syno.borderSubtle)
+                                    border = BorderStroke(0.6.dp, syno.separator),
+                                    modifier = Modifier.heightIn(min = 38.dp)
                                 ) {
-                                    Text(
-                                        text = prompt,
-                                        fontSize = 12.sp,
-                                        color = syno.textPrimary,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                    ) {
+                                        Text(
+                                            text = prompt,
+                                            fontSize = 12.sp,
+                                            color = syno.textPrimary
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -273,12 +265,12 @@ fun AiChatBottomSheet(
                                     .size(46.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (inputText.isNotBlank() && !isGenerating) SynologyBlue
+                                        if (inputText.isNotBlank() && !isGenerating) syno.accent
                                         else syno.cardInner
                                     )
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.Send,
+                                    Icons.AutoMirrored.Rounded.Send,
                                     contentDescription = "Gửi",
                                     tint = if (inputText.isNotBlank() && !isGenerating) Color.White else syno.textSecondary
                                 )
@@ -291,12 +283,11 @@ fun AiChatBottomSheet(
     }
 
     if (windowState.isWide) {
-        // Foldable & Tablet: sleek docked right-hand side sheet with dimmed backdrop
         Box(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
+                    .background(Color.Black.copy(alpha = 0.45f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -306,7 +297,7 @@ fun AiChatBottomSheet(
             sheetContent(
                 Modifier
                     .align(Alignment.CenterEnd)
-                    .width(440.dp)
+                    .width(if (windowState.isDesktop) 480.dp else 440.dp)
                     .fillMaxHeight()
             )
         }
@@ -328,35 +319,30 @@ private fun ChatBubble(
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
     ) {
         if (!isUser) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(syno.accentDim),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = syno.accentBright,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            SynoIconBadgeTile(
+                icon = Icons.Rounded.AutoAwesome,
+                tint = syno.accentBright,
+                size = 28.dp,
+                cornerRadius = 14.dp,
+                iconSize = 15.dp
+            )
             Spacer(modifier = Modifier.width(8.dp))
         }
 
         Surface(
             shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = if (isUser) 16.dp else 4.dp,
-                bottomEnd = if (isUser) 4.dp else 16.dp
+                topStart = 18.dp,
+                topEnd = 18.dp,
+                bottomStart = if (isUser) 18.dp else 6.dp,
+                bottomEnd = if (isUser) 6.dp else 18.dp
             ),
-            color = if (isUser) SynologyBlue else syno.card,
-            border = if (isUser) null else BorderStroke(1.dp, syno.borderSubtle),
-            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(0.86f)
+            color = if (isUser) syno.accent else syno.card,
+            border = if (isUser) null else BorderStroke(0.6.dp, syno.separator),
+            modifier = Modifier
+                .widthIn(max = 520.dp)
+                .fillMaxWidth(0.86f)
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column(modifier = Modifier.padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 6.dp)) {
                 if (isUser) {
                     Text(
                         text = message.content,
@@ -374,23 +360,24 @@ private fun ChatBubble(
                 }
 
                 if (!isUser) {
-                    Spacer(modifier = Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
                         IconButton(
                             onClick = onCopy,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(44.dp)
                         ) {
                             Icon(
-                                Icons.Default.ContentCopy,
+                                Icons.Rounded.ContentCopy,
                                 contentDescription = "Sao chép",
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(15.dp),
                                 tint = syno.textSecondary
                             )
                         }
                     }
+                } else {
+                    Spacer(modifier = Modifier.height(4.dp))
                 }
             }
         }

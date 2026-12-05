@@ -6,12 +6,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.DownloadTask
 import com.khoavo.kvsynology.domain.model.DownloadTaskStatus
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -42,6 +41,7 @@ fun DownloadScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val tasksState by viewModel.tasksState.collectAsState()
@@ -68,6 +68,7 @@ fun DownloadScreen(
         DownloadTaskStatus.PAUSED to strings.paused,
         DownloadTaskStatus.FINISHED to strings.finished
     )
+    val selectedIdx = filterOptions.indexOfFirst { it.first == filterStatus }.coerceAtLeast(0)
 
     SynoAmbientBackground {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -77,26 +78,21 @@ fun DownloadScreen(
                     subtitle = "Quản lý tác vụ tải torrent, HTTP & magnet",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { showAddTaskDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = strings.addDownloadTask, tint = syno.accentBright)
+                        IconButton(onClick = { showAddTaskDialog = true }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Add, contentDescription = strings.addDownloadTask, tint = syno.accentBright)
                         }
-                        IconButton(onClick = { viewModel.loadTasks() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadTasks() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
 
-                // Scrollable filter chip row (prevents overflow/clipping on narrow screens)
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = hPad, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(filterOptions) { (status, label) ->
-                        SynoFilterChip(
-                            label = label,
-                            selected = filterStatus == status,
-                            onClick = { viewModel.setFilter(status) }
+                SynoResponsiveContentContainer {
+                    Box(modifier = Modifier.padding(horizontal = hPad, vertical = 6.dp)) {
+                        SynoSegmentedControl(
+                            items = filterOptions.map { it.second },
+                            selectedIndex = selectedIdx,
+                            onSelect = { idx -> viewModel.setFilter(filterOptions[idx].first) }
                         )
                     }
                 }
@@ -106,7 +102,7 @@ fun DownloadScreen(
                         is UiState.Loading -> SynoStateLoading()
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Không có tác vụ tải xuống nào",
-                            icon = Icons.Default.Download
+                            icon = Icons.Rounded.Download
                         )
                         is UiState.Error -> SynoStateError(
                             message = state.message,
@@ -119,13 +115,13 @@ fun DownloadScreen(
                             if (filtered.isEmpty()) {
                                 SynoStateEmpty(
                                     message = "Không có tác vụ khớp bộ lọc",
-                                    icon = Icons.Default.DownloadDone
+                                    icon = Icons.Rounded.DownloadDone
                                 )
                             } else {
                                 SynoResponsiveContentContainer {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 84.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         adaptiveGridItems(
@@ -151,13 +147,13 @@ fun DownloadScreen(
             FloatingActionButton(
                 onClick = { showAddTaskDialog = true },
                 shape = CircleShape,
-                containerColor = SynologyBlue,
+                containerColor = syno.accent,
                 contentColor = Color.White,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                    .padding(end = 16.dp, bottom = bottomChromePadding + 14.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = strings.addDownloadTask)
+                Icon(Icons.Rounded.Add, contentDescription = strings.addDownloadTask)
             }
         }
     }
@@ -170,7 +166,7 @@ fun DownloadScreen(
                 selectedFileName = null
                 newTaskUrl = ""
             },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text(strings.addDownloadTask, fontWeight = FontWeight.Bold, color = syno.textPrimary) },
             text = {
                 Column(
@@ -186,27 +182,27 @@ fun DownloadScreen(
                         label = { Text(strings.enterUrlOrMagnet) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = fieldColors,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         maxLines = 3
                     )
 
                     if (selectedFileName != null) {
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = SynologyBlue.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = syno.accentDim,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier.padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.AttachFile, contentDescription = null, tint = SynoBlueBright)
+                                Icon(Icons.Rounded.AttachFile, contentDescription = null, tint = syno.accentBright)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Đã chọn tệp: $selectedFileName",
-                                    fontSize = 12.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = SynoBlueBright
+                                    color = syno.accentBright
                                 )
                             }
                         }
@@ -214,10 +210,12 @@ fun DownloadScreen(
 
                     OutlinedButton(
                         onClick = { filePickerLauncher.launch("*/*") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        shape = CircleShape
                     ) {
-                        Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(strings.selectTorrentFile)
                     }
@@ -233,8 +231,9 @@ fun DownloadScreen(
                             showAddTaskDialog = false
                         }
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                 ) {
                     Text(strings.startDownload)
                 }
@@ -246,7 +245,8 @@ fun DownloadScreen(
                         selectedFileName = null
                         newTaskUrl = ""
                     },
-                    shape = RoundedCornerShape(24.dp)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     Text(strings.cancel)
                 }
@@ -276,10 +276,10 @@ fun CompletedFileDetailDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SynologyEmerald)
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = syno.signalGreen)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(strings.completedFileTitle, fontWeight = FontWeight.Bold, color = syno.textPrimary)
             }
@@ -289,27 +289,27 @@ fun CompletedFileDetailDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(task.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = syno.textPrimary)
+                Text(task.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = syno.textPrimary)
 
                 SynoCard(containerColor = syno.cardInner, contentPadding = PaddingValues(12.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(strings.fileSize, fontSize = 12.sp, color = syno.textSecondary)
-                        Text("${(task.size / (1024 * 1024))} MB", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = syno.textPrimary)
+                        Text(strings.fileSize, fontSize = 13.sp, color = syno.textSecondary)
+                        Text("${(task.size / (1024 * 1024))} MB", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = syno.textPrimary)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(strings.status + ":", fontSize = 12.sp, color = syno.textSecondary)
-                        Text("${strings.finished} (100%)", fontSize = 12.sp, color = SynologyEmerald, fontWeight = FontWeight.Bold)
+                        Text(strings.status + ":", fontSize = 13.sp, color = syno.textSecondary)
+                        Text("${strings.finished} (100%)", fontSize = 13.sp, color = syno.signalGreen, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(strings.fileType, fontSize = 12.sp, color = syno.textSecondary)
-                        Text(task.type.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = syno.textPrimary)
+                        Text(strings.fileType, fontSize = 13.sp, color = syno.textSecondary)
+                        Text(task.type.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = syno.textPrimary)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    HorizontalDivider(color = syno.borderSubtle)
+                    HorizontalDivider(color = syno.separator)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.storageLocation, fontSize = 11.sp, color = syno.textSecondary)
+                    Text(strings.storageLocation, fontSize = 12.sp, color = syno.textSecondary)
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(fullFilePath, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = syno.textPrimary)
                 }
@@ -322,16 +322,17 @@ fun CompletedFileDetailDialog(
                     Toast.makeText(context, "${strings.copied}: $fullFilePath", Toast.LENGTH_SHORT).show()
                     onDismiss()
                 },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
-                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(strings.copyPath)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) {
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text(strings.close)
             }
         }
@@ -349,10 +350,16 @@ fun DownloadTaskCard(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val statusColor = when (task.status) {
-        DownloadTaskStatus.DOWNLOADING -> SynoBlueBright
-        DownloadTaskStatus.FINISHED -> SynologyEmerald
-        DownloadTaskStatus.ERROR -> SynologyRose
+        DownloadTaskStatus.DOWNLOADING -> syno.signalBlue
+        DownloadTaskStatus.FINISHED -> syno.signalGreen
+        DownloadTaskStatus.ERROR -> syno.signalRed
         else -> syno.textSecondary
+    }
+    val statusIcon = when (task.status) {
+        DownloadTaskStatus.DOWNLOADING -> Icons.Rounded.Downloading
+        DownloadTaskStatus.FINISHED -> Icons.Rounded.CheckCircle
+        DownloadTaskStatus.ERROR -> Icons.Rounded.Error
+        else -> Icons.Rounded.PauseCircle
     }
     val statusText = when (task.status) {
         DownloadTaskStatus.DOWNLOADING -> strings.downloading
@@ -361,9 +368,11 @@ fun DownloadTaskCard(
         else -> task.status.name
     }
 
-    SynoCard {
+    SynoCard(contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 8.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -372,21 +381,24 @@ fun DownloadTaskCard(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = syno.textPrimary,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            SynoStatusBadge(text = statusText, color = statusColor)
+            SynoStatusBadge(text = statusText, color = statusColor, icon = statusIcon)
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         LinearProgressIndicator(
             progress = { (task.progress / 100f).toFloat().coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(end = 8.dp)
                 .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
+                .clip(CircleShape),
             color = statusColor,
             trackColor = syno.cardInner
         )
@@ -394,28 +406,34 @@ fun DownloadTaskCard(
         Spacer(modifier = Modifier.height(8.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "${task.progress.toInt()}% • ${(task.size / (1024 * 1024))} MB",
-                style = MaterialTheme.typography.labelSmall,
-                color = syno.textSecondary
+                style = SynoCaption02.copy(
+                    color = syno.textSecondary,
+                    fontFeatureSettings = "tnum"
+                )
             )
             if (task.status == DownloadTaskStatus.DOWNLOADING) {
                 Text(
                     text = "↓ ${task.downloadSpeed / 1024} KB/s",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = SynoBlueBright,
-                    fontWeight = FontWeight.Bold
+                    style = SynoCaption02.copy(
+                        color = syno.signalBlue,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum"
+                    )
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        HorizontalDivider(color = syno.borderSubtle)
-        Spacer(modifier = Modifier.height(4.dp))
+        HorizontalDivider(color = syno.separator, thickness = 0.6.dp, modifier = Modifier.padding(end = 8.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -423,10 +441,13 @@ fun DownloadTaskCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (task.status == DownloadTaskStatus.FINISHED) {
-                TextButton(onClick = onViewFile) {
-                    Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp), tint = SynologyEmerald)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(strings.viewCompletedFile, fontSize = 12.sp, color = SynologyEmerald, fontWeight = FontWeight.Bold)
+                TextButton(
+                    onClick = onViewFile,
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) {
+                    Icon(Icons.Rounded.Visibility, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.signalGreen)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(strings.viewCompletedFile, fontSize = 13.sp, color = syno.signalGreen, fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
@@ -434,16 +455,16 @@ fun DownloadTaskCard(
 
             Row {
                 if (task.status == DownloadTaskStatus.DOWNLOADING) {
-                    IconButton(onClick = onPause) {
-                        Icon(Icons.Default.Pause, contentDescription = strings.paused, tint = syno.textPrimary)
+                    IconButton(onClick = onPause, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Rounded.Pause, contentDescription = strings.paused, tint = syno.textPrimary)
                     }
                 } else if (task.status == DownloadTaskStatus.PAUSED) {
-                    IconButton(onClick = onResume) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Tiếp tục", tint = SynologyEmerald)
+                    IconButton(onClick = onResume, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Tiếp tục", tint = syno.signalGreen)
                     }
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = strings.delete, tint = SynologyRose)
+                IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = strings.delete, tint = syno.signalRed)
                 }
             }
         }

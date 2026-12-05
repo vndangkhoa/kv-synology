@@ -9,7 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.FolderUserAccess
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -34,6 +35,7 @@ fun PermissionsScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val aclState by viewModel.aclState.collectAsState()
@@ -58,8 +60,8 @@ fun PermissionsScreen(
                     subtitle = "Quản lý phân quyền thư mục chia sẻ",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.loadFoldersAndAcl(selectedPath) }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadFoldersAndAcl(selectedPath) }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
@@ -73,7 +75,7 @@ fun PermissionsScreen(
                         SynoFilterChip(
                             label = folder,
                             selected = selectedPath == folder,
-                            leadingIcon = if (selectedPath == folder) Icons.Default.Check else Icons.Default.Folder,
+                            leadingIcon = if (selectedPath == folder) Icons.Rounded.Check else Icons.Rounded.Folder,
                             onClick = {
                                 selectedPath = folder
                                 viewModel.loadAcl(folder)
@@ -84,24 +86,24 @@ fun PermissionsScreen(
 
                 saveStatus?.let { status ->
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = SynologyEmerald.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(12.dp),
+                        color = syno.signalGreen.copy(alpha = 0.14f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = hPad, vertical = 4.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SynologyEmerald, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = syno.signalGreen, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(status, fontSize = 12.sp, color = SynologyEmerald, fontWeight = FontWeight.Medium)
+                                Text(status, fontSize = 13.sp, color = syno.signalGreen, fontWeight = FontWeight.Medium)
                             }
-                            IconButton(onClick = { viewModel.clearSaveStatus() }, modifier = Modifier.size(22.dp)) {
-                                Icon(Icons.Default.Close, contentDescription = "Đóng", tint = SynologyEmerald, modifier = Modifier.size(14.dp))
+                            IconButton(onClick = { viewModel.clearSaveStatus() }, modifier = Modifier.size(44.dp)) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Đóng", tint = syno.signalGreen, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -116,25 +118,25 @@ fun PermissionsScreen(
                         )
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Không có phân quyền ACL",
-                            icon = Icons.Default.VerifiedUser
+                            icon = Icons.Rounded.VerifiedUser
                         )
                         is UiState.Success -> {
                             val acl = state.data
                             SynoResponsiveContentContainer {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 84.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     item {
                                         SynoCard {
                                             Text(strings.inspectingFolder, style = MaterialTheme.typography.labelSmall, color = syno.textSecondary)
                                             Spacer(modifier = Modifier.height(2.dp))
-                                            Text(acl.path, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = SynoBlueBright)
+                                            Text(acl.path, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = syno.accentBright)
                                             Spacer(modifier = Modifier.height(8.dp))
                                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                                Text("${strings.owner}: ${acl.owner}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
-                                                Text("${strings.adminGroup}: ${acl.group}", fontSize = 12.sp, color = syno.textSecondary)
+                                                Text("${strings.owner}: ${acl.owner}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
+                                                Text("${strings.adminGroup}: ${acl.group}", fontSize = 13.sp, color = syno.textSecondary)
                                             }
                                         }
                                     }
@@ -147,19 +149,20 @@ fun PermissionsScreen(
                                         ) {
                                             Text(
                                                 "${strings.accessList} (${acl.accessList.size})",
-                                                fontWeight = FontWeight.Bold,
+                                                fontWeight = FontWeight.SemiBold,
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = syno.textPrimary
                                             )
                                             Button(
                                                 onClick = { viewModel.saveChanges() },
-                                                shape = RoundedCornerShape(24.dp),
-                                                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White),
-                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                                shape = CircleShape,
+                                                modifier = Modifier.heightIn(min = 44.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White),
+                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                                             ) {
-                                                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("Áp dụng ACL", fontSize = 12.sp)
+                                                Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text("Áp dụng ACL", fontSize = 13.sp)
                                             }
                                         }
                                     }
@@ -184,13 +187,13 @@ fun PermissionsScreen(
             FloatingActionButton(
                 onClick = { showAddDialog = true },
                 shape = CircleShape,
-                containerColor = SynologyBlue,
+                containerColor = syno.accent,
                 contentColor = Color.White,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                    .padding(end = 16.dp, bottom = bottomChromePadding + 14.dp)
             ) {
-                Icon(Icons.Default.PersonAdd, contentDescription = strings.addPermission)
+                Icon(Icons.Rounded.PersonAdd, contentDescription = strings.addPermission)
             }
         }
     }
@@ -232,7 +235,7 @@ fun AclPermissionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = {
             Text(
                 if (initialAccess == null) strings.addPermission else strings.editPermission,
@@ -253,7 +256,7 @@ fun AclPermissionDialog(
                     label = { Text(strings.userOrGroup) },
                     placeholder = { Text("vo.kn / administrators / guest") },
                     colors = synoOutlinedTextFieldColors(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = initialAccess == null
@@ -268,7 +271,7 @@ fun AclPermissionDialog(
                     SynoFilterChip(label = "Nhóm", selected = isGroup, onClick = { isGroup = true })
                 }
 
-                Text(strings.permissionLevel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
+                Text(strings.permissionLevel, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
                         "full_control" to strings.fullControl,
@@ -285,7 +288,7 @@ fun AclPermissionDialog(
                                 onClick = { level = lvlKey }
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(lvlLabel, fontSize = 13.sp, color = syno.textPrimary)
+                            Text(lvlLabel, fontSize = 14.sp, color = syno.textPrimary)
                         }
                     }
                 }
@@ -304,14 +307,15 @@ fun AclPermissionDialog(
                         )
                     }
                 },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
                 Text(strings.save)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) {
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text(strings.cancel)
             }
         }
@@ -326,15 +330,15 @@ fun AclAccessCard(
 ) {
     val syno = SynoTheme.colors
     val badgeColor = when (access.level) {
-        "full_control" -> SynoBlueBright
-        "read_write" -> SynologyAmber
-        "read_only" -> SynologyEmerald
-        "deny" -> SynologyRose
+        "full_control" -> syno.signalBlue
+        "read_write" -> syno.signalOrange
+        "read_only" -> syno.signalGreen
+        "deny" -> syno.signalRed
         else -> syno.textSecondary
     }
     SynoCard(
         onClick = onClick,
-        contentPadding = PaddingValues(14.dp)
+        contentPadding = PaddingValues(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -343,26 +347,30 @@ fun AclAccessCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
             ) {
-                Icon(
-                    imageVector = if (access.isGroup) Icons.Default.Group else Icons.Default.Person,
-                    contentDescription = null,
-                    tint = syno.accentBright
+                SynoIconBadgeTile(
+                    icon = if (access.isGroup) Icons.Rounded.Group else Icons.Rounded.Person,
+                    tint = badgeColor,
+                    size = 36.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 19.dp
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
                         access.targetName,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         color = syno.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         if (access.isGroup) "Nhóm" else "Người dùng",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = syno.textSecondary
                     )
                 }
@@ -373,9 +381,8 @@ fun AclAccessCard(
                     text = access.level.replace('_', ' ').uppercase(),
                     color = badgeColor
                 )
-                Spacer(modifier = Modifier.width(4.dp))
-                IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Xóa", tint = SynologyRose, modifier = Modifier.size(19.dp))
+                IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Xóa", tint = syno.signalRed, modifier = Modifier.size(20.dp))
                 }
             }
         }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -14,15 +15,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import kotlinx.coroutines.CancellationException
 
 /**
- * Material window width classes:
+ * Material / Apple size-class breakpoints:
  * - Compact (< 600dp): Phone portrait / cover screen of foldables
  * - Medium (600..839dp): Unfolded foldable portrait / compact tablet / split-screen
- * - Expanded (>= 840dp): Unfolded foldable landscape / large tablet
+ * - Expanded (>= 840dp): Unfolded foldable landscape / tablet / desktop
  */
 enum class WidthClass {
     Compact, Medium, Expanded;
@@ -39,10 +41,34 @@ enum class WidthClass {
     }
 }
 
+enum class HeightClass {
+    Compact, Medium, Expanded;
+
+    companion object {
+        fun forHeightDp(dp: Int): HeightClass = when {
+            dp < 480 -> Compact
+            dp < 900 -> Medium
+            else -> Expanded
+        }
+    }
+}
+
+enum class DeviceFormFactor {
+    Mobile, Foldable, Tablet, Desktop
+}
+
 enum class FoldPosture { Flat, Tabletop, Book }
+
+@Immutable
+data class SidebarControl(
+    val isExpanded: Boolean,
+    val onToggle: () -> Unit
+)
 
 data class WindowState(
     val widthClass: WidthClass = WidthClass.Compact,
+    val heightClass: HeightClass = HeightClass.Medium,
+    val formFactor: DeviceFormFactor = DeviceFormFactor.Mobile,
     val widthDp: Int = 360,
     val heightDp: Int = 640,
     val foldPosture: FoldPosture = FoldPosture.Flat,
@@ -56,6 +82,8 @@ data class WindowState(
     val isLandscape get() = widthDp > heightDp
     val isTabletop get() = foldPosture == FoldPosture.Tabletop
     val isBook get() = foldPosture == FoldPosture.Book
+    val isDesktop get() = widthDp >= 1200
+    val isCompactHeight get() = heightDp < 480
 
     val useBottomBar get() = widthClass == WidthClass.Compact
     val useNavigationRail get() = widthClass == WidthClass.Medium
@@ -63,17 +91,27 @@ data class WindowState(
 
     val isTwoPane get() = widthDp >= 720 || isBook
     val metricGridColumns get() = if (isWide) 4 else 2
-    val cardGridColumns get() = if (isWide) 2 else 1
+    val cardGridColumns
+        get() = when {
+            widthDp >= 1360 -> 3
+            isWide -> 2
+            else -> 1
+        }
+    val sidebarWidthDp get() = if (isDesktop) 272 else 252
+    val maxContentWidthDp get() = if (isDesktop) 1440 else 1160
     val contentHorizontalPaddingDp
-        get() = when (widthClass) {
-            WidthClass.Compact -> 16
-            WidthClass.Medium -> 20
-            WidthClass.Expanded -> 24
+        get() = when {
+            isDesktop -> 32
+            widthClass == WidthClass.Expanded -> 24
+            widthClass == WidthClass.Medium -> 20
+            else -> 16
         }
 }
 
 val LocalWidthClass = compositionLocalOf { WidthClass.Compact }
 val LocalWindowState = compositionLocalOf { WindowState() }
+val LocalBottomChromePadding = compositionLocalOf { 0.dp }
+val LocalSidebarControl = compositionLocalOf<SidebarControl?> { null }
 
 const val MaxContentWidthDp = 1280
 
@@ -92,8 +130,18 @@ fun computeWindowState(
         isHorizontalHinge -> FoldPosture.Tabletop
         else -> FoldPosture.Book
     }
+    val widthClass = WidthClass.forWidthDp(widthDp)
+    val heightClass = HeightClass.forHeightDp(heightDp)
+    val formFactor = when {
+        widthDp >= 1200 -> DeviceFormFactor.Desktop
+        posture != FoldPosture.Flat || widthClass == WidthClass.Medium -> DeviceFormFactor.Foldable
+        widthClass == WidthClass.Expanded -> DeviceFormFactor.Tablet
+        else -> DeviceFormFactor.Mobile
+    }
     return WindowState(
-        widthClass = WidthClass.forWidthDp(widthDp),
+        widthClass = widthClass,
+        heightClass = heightClass,
+        formFactor = formFactor,
         widthDp = widthDp,
         heightDp = heightDp,
         foldPosture = posture,

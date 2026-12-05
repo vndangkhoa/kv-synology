@@ -50,8 +50,8 @@ class AppPreferencesDataStore @Inject constructor(
     val aiApiKeyFlow: Flow<String> = context.dataStore.data.map { it[KEY_AI_API_KEY] ?: "" }
     val aiCustomBaseUrlFlow: Flow<String> = context.dataStore.data.map { it[KEY_AI_CUSTOM_BASE_URL] ?: "" }
     val aiSystemPromptFlow: Flow<String> = context.dataStore.data.map { it[KEY_AI_SYSTEM_PROMPT] ?: "" }
-    val aiBubbleXFlow: Flow<Float> = context.dataStore.data.map { (it[KEY_AI_BUBBLE_X] ?: 0f).coerceIn(0f, 1f) }
-    val aiBubbleYFlow: Flow<Float> = context.dataStore.data.map { (it[KEY_AI_BUBBLE_Y] ?: 0.72f).coerceIn(0f, 1f) }
+    val aiBubbleXFlow: Flow<Float> = context.dataStore.data.map { (it[KEY_AI_BUBBLE_X] ?: 1f).coerceIn(0f, 1f) }
+    val aiBubbleYFlow: Flow<Float> = context.dataStore.data.map { (it[KEY_AI_BUBBLE_Y] ?: 0.86f).coerceIn(0f, 1f) }
 
     suspend fun setLanguage(lang: String) {
         context.dataStore.edit { it[KEY_LANGUAGE] = lang }

@@ -2,23 +2,24 @@ package com.khoavo.kvsynology.presentation.login
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -29,11 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.ConnectionConfig
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
-import com.khoavo.kvsynology.presentation.components.SynoAmbientBackground
-import com.khoavo.kvsynology.presentation.components.SynoBrandMark
-import com.khoavo.kvsynology.presentation.components.SynoCard
-import com.khoavo.kvsynology.presentation.components.SynoStatusBadge
-import com.khoavo.kvsynology.presentation.components.synoOutlinedTextFieldColors
+import com.khoavo.kvsynology.presentation.components.*
 import com.khoavo.kvsynology.presentation.theme.*
 
 @Composable
@@ -86,12 +83,14 @@ fun LoginScreen(
                 val hingeGap = if (windowState.isBook && windowState.hingeWidthDp > 0f) {
                     windowState.hingeWidthDp.dp + 16.dp
                 } else {
-                    24.dp
+                    28.dp
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = windowState.contentHorizontalPaddingDp.dp, vertical = 12.dp),
+                        .widthIn(max = 1240.dp)
+                        .align(Alignment.Center)
+                        .padding(horizontal = windowState.contentHorizontalPaddingDp.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Left Hero Pane
@@ -102,23 +101,43 @@ fun LoginScreen(
                             .padding(end = 8.dp),
                         verticalArrangement = Arrangement.Center
                     ) {
-                        SynoBrandMark(size = 72.dp)
-                        Spacer(modifier = Modifier.height(16.dp))
+                        SynoBrandMark(size = 64.dp)
+                        Spacer(modifier = Modifier.height(18.dp))
                         Text(
                             text = "KV Synology",
                             style = SynoDisplay01.copy(color = syno.textPrimary)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Quản trị Synology DSM chuyên nghiệp trên điện thoại, màn hình gập & máy tính bảng",
-                            style = SynoSubtitle01.copy(color = syno.textSecondary)
+                            text = "Quản trị Synology DSM trên điện thoại, màn hình gập, máy tính bảng và desktop.",
+                            style = SynoSubtitle01.copy(color = syno.textSecondary, lineHeight = 22.sp)
                         )
-                        Spacer(modifier = Modifier.height(18.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LoginFeaturePill("Theo dõi CPU, RAM, Nhiệt độ & S.M.A.R.T thời gian thực")
-                            LoginFeaturePill("File Station: Phát Video/Nhạc, xem Ảnh & Sửa mã nguồn")
-                            LoginFeaturePill("Container Manager (Docker) & Download Station")
-                            LoginFeaturePill("Tường lửa, Reverse Proxy, Terminal SSH & Trợ lý AI")
+                        Spacer(modifier = Modifier.height(22.dp))
+                        SynoGroupedListSection {
+                            LoginFeatureRow(
+                                icon = Icons.Rounded.Speed,
+                                tint = syno.signalBlue,
+                                text = "CPU, RAM, Nhiệt độ & S.M.A.R.T thời gian thực",
+                                showDivider = true
+                            )
+                            LoginFeatureRow(
+                                icon = Icons.Rounded.FolderOpen,
+                                tint = syno.signalOrange,
+                                text = "File Station: Video, Nhạc, Ảnh & Sửa mã nguồn",
+                                showDivider = true
+                            )
+                            LoginFeatureRow(
+                                icon = Icons.Rounded.Layers,
+                                tint = syno.signalTeal,
+                                text = "Container Manager (Docker) & Download Station",
+                                showDivider = true
+                            )
+                            LoginFeatureRow(
+                                icon = Icons.Rounded.Terminal,
+                                tint = syno.signalPurple,
+                                text = "Tường lửa, Reverse Proxy, SSH & Trợ lý AI",
+                                showDivider = false
+                            )
                         }
                     }
 
@@ -158,7 +177,7 @@ fun LoginScreen(
                     }
                 }
             } else {
-                // Compact Phone Layout
+                // Compact Mobile Layout
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -167,17 +186,18 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SynoBrandMark(size = 52.dp)
+                    SynoBrandMark(size = 50.dp)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "KV Synology",
-                        style = SynoDisplay01.copy(color = syno.textPrimary)
+                        style = SynoDisplay01.copy(fontSize = 30.sp, lineHeight = 36.sp, color = syno.textPrimary)
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Native Android Edition",
+                        text = "Kết nối máy chủ Synology DSM",
                         style = SynoSubtitle01.copy(color = syno.textSecondary)
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     Box(
                         modifier = Modifier
@@ -202,6 +222,7 @@ fun LoginScreen(
                             viewModel = viewModel
                         )
                     }
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
             }
 
@@ -217,7 +238,7 @@ fun LoginScreen(
     if (showClearAllDialog) {
         AlertDialog(
             onDismissRequest = { showClearAllDialog = false },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text("Xóa toàn bộ máy chủ đã lưu?", fontWeight = FontWeight.Bold, color = syno.textPrimary) },
             text = { Text("Thao tác này sẽ xóa tất cả danh sách máy chủ và thông tin đăng nhập đã lưu khỏi thiết bị.", color = syno.textSecondary) },
             confirmButton = {
@@ -226,16 +247,18 @@ fun LoginScreen(
                         viewModel.clearAllSavedLogins()
                         showClearAllDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White),
-                    shape = RoundedCornerShape(24.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.signalRed, contentColor = Color.White),
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("Xóa tất cả")
+                    Text("Xóa tất cả", fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 OutlinedButton(
                     onClick = { showClearAllDialog = false },
-                    shape = RoundedCornerShape(24.dp)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     Text("Hủy")
                 }
@@ -245,29 +268,36 @@ fun LoginScreen(
 }
 
 @Composable
-private fun LoginFeaturePill(text: String) {
+private fun LoginFeatureRow(
+    icon: ImageVector,
+    tint: Color,
+    text: String,
+    showDivider: Boolean
+) {
     val syno = SynoTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(syno.card)
-            .border(1.dp, syno.borderSubtle, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            tint = SynologyBlueLight,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = text,
-            fontSize = 13.sp,
-            color = syno.textPrimary
-        )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SynoIconBadgeTile(icon = icon, tint = tint, size = 30.dp, iconSize = 17.dp)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = text,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = syno.textPrimary
+            )
+        }
+        if (showDivider) {
+            HorizontalDivider(
+                color = syno.separator,
+                thickness = 0.6.dp,
+                modifier = Modifier.padding(start = 56.dp)
+            )
+        }
     }
 }
 
@@ -292,24 +322,24 @@ private fun LoginFormCard(
     val syno = SynoTheme.colors
     val fieldColors = synoOutlinedTextFieldColors()
 
-    SynoCard(contentPadding = PaddingValues(16.dp)) {
+    SynoCard(contentPadding = PaddingValues(18.dp)) {
         if (loginState is UiState.Error) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = SynologyRose.copy(alpha = 0.16f),
-                border = BorderStroke(1.dp, SynologyRose.copy(alpha = 0.4f))
+                color = syno.signalRed.copy(alpha = 0.14f),
+                border = BorderStroke(0.8.dp, syno.signalRed.copy(alpha = 0.45f))
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = "Error",
-                        tint = SynologyRose
+                        imageVector = Icons.Rounded.Warning,
+                        contentDescription = "Lỗi",
+                        tint = syno.signalRed
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = loginState.message,
                         color = syno.textPrimary,
@@ -317,7 +347,7 @@ private fun LoginFormCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
         if (profiles.isNotEmpty()) {
@@ -334,17 +364,17 @@ private fun LoginFormCard(
                 )
                 TextButton(
                     onClick = onRequestClearAll,
-                    modifier = Modifier.height(28.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Icon(
-                        Icons.Default.DeleteOutline,
+                        Icons.Rounded.DeleteOutline,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = SynologyRose
+                        tint = syno.signalRed
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Xóa tất cả", fontSize = 12.sp, color = SynologyRose)
+                    Text("Xóa tất cả", fontSize = 13.sp, color = syno.signalRed)
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
@@ -356,57 +386,57 @@ private fun LoginFormCard(
                     val selected = host == prof.host
                     Surface(
                         onClick = { viewModel.selectProfile(prof) },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = CircleShape,
                         color = if (selected) syno.accentDim else syno.chipUnselectedBg,
-                        border = BorderStroke(1.dp, if (selected) syno.accentBright else syno.borderSubtle)
+                        border = BorderStroke(0.8.dp, if (selected) syno.accentBright else syno.separator),
+                        modifier = Modifier.heightIn(min = 40.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = prof.host,
-                                fontSize = 12.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 13.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                 color = if (selected) syno.accentBright else syno.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
                             IconButton(
                                 onClick = { viewModel.deleteProfile(prof) },
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(44.dp)
                             ) {
                                 Icon(
-                                    Icons.Default.Close,
+                                    Icons.Rounded.Close,
                                     contentDescription = "Xóa máy chủ",
                                     tint = syno.textSecondary,
-                                    modifier = Modifier.size(13.dp)
+                                    modifier = Modifier.size(15.dp)
                                 )
                             }
                         }
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
         OutlinedTextField(
             value = host,
             onValueChange = { viewModel.host.value = it },
             label = { Text("Địa chỉ NAS hoặc QuickConnect ID") },
-            leadingIcon = { Icon(Icons.Default.Lan, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Lan, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = fieldColors,
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -417,25 +447,31 @@ private fun LoginFormCard(
                 singleLine = true,
                 colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(12.dp)
             )
 
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .height(56.dp)
-                    .border(1.dp, syno.borderStrong, RoundedCornerShape(10.dp)),
-                shape = RoundedCornerShape(10.dp),
-                color = syno.cardInner
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = syno.cardInner,
+                border = BorderStroke(0.6.dp, syno.separator)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
+                        .clickable {
+                            val next = !https
+                            viewModel.https.value = next
+                            if (port == "5000" && next) viewModel.port.value = "5001"
+                            if (port == "5001" && !next) viewModel.port.value = "5000"
+                        }
                         .padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("HTTPS", fontWeight = FontWeight.SemiBold, color = syno.textPrimary, fontSize = 13.sp)
+                    Text("HTTPS", fontWeight = FontWeight.SemiBold, color = syno.textPrimary, fontSize = 14.sp)
                     Switch(
                         checked = https,
                         onCheckedChange = {
@@ -448,31 +484,31 @@ private fun LoginFormCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
             value = account,
             onValueChange = { viewModel.account.value = it },
             label = { Text("Tài khoản DSM") },
-            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = fieldColors,
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
             value = password,
             onValueChange = { viewModel.password.value = it },
             label = { Text("Mật khẩu") },
-            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
             trailingIcon = {
-                IconButton(onClick = onToggleShowPassword) {
+                IconButton(onClick = onToggleShowPassword, modifier = Modifier.size(44.dp)) {
                     Icon(
-                        imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = null
+                        imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                        contentDescription = if (showPassword) "Ẩn mật khẩu" else "Hiện mật khẩu"
                     )
                 }
             },
@@ -480,98 +516,56 @@ private fun LoginFormCard(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = fieldColors,
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
             value = otp,
             onValueChange = { viewModel.otp.value = it },
             label = { Text("Mã 2FA / OTP (nếu có)") },
-            leadingIcon = { Icon(Icons.Default.VpnKey, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = fieldColors,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { viewModel.rememberLogin.value = !rememberLogin },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = rememberLogin,
-                onCheckedChange = { viewModel.rememberLogin.value = it }
-            )
-            Text(
-                "Lưu thông tin đăng nhập (Ghi nhớ)",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = syno.textPrimary
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { viewModel.ignoreCert.value = !ignoreCert },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = ignoreCert,
-                onCheckedChange = { viewModel.ignoreCert.value = it }
-            )
-            Text(
-                "Bỏ qua lỗi SSL tự ký (Self-signed)",
-                style = MaterialTheme.typography.bodySmall,
-                color = syno.textSecondary
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        // Highlighted Demo Mode Pill
+        // Grouped Apple-style Toggle Options
         Surface(
-            onClick = { viewModel.isDemo.value = !isDemo },
-            shape = RoundedCornerShape(10.dp),
-            color = if (isDemo) SynologyEmerald.copy(alpha = 0.14f) else syno.cardInner,
-            border = BorderStroke(1.dp, if (isDemo) SynologyEmerald.copy(alpha = 0.55f) else syno.borderSubtle),
+            shape = RoundedCornerShape(14.dp),
+            color = syno.cardInner,
+            border = BorderStroke(0.5.dp, syno.separator),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Checkbox(
-                        checked = isDemo,
-                        onCheckedChange = { viewModel.isDemo.value = it }
-                    )
-                    Text(
-                        "Chế độ dùng thử Offline (Demo Mode)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isDemo) SynologyEmerald else syno.textPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                if (isDemo) {
-                    SynoStatusBadge(text = "DEMO", color = SynologyEmerald)
-                }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                LoginSwitchRow(
+                    title = "Ghi nhớ đăng nhập",
+                    checked = rememberLogin,
+                    onCheckedChange = { viewModel.rememberLogin.value = it },
+                    showDivider = true
+                )
+                LoginSwitchRow(
+                    title = "Bỏ qua lỗi chứng chỉ SSL tự ký",
+                    checked = ignoreCert,
+                    onCheckedChange = { viewModel.ignoreCert.value = it },
+                    showDivider = true
+                )
+                LoginSwitchRow(
+                    title = "Chế độ dùng thử Offline (Demo)",
+                    checked = isDemo,
+                    accentColor = syno.signalGreen,
+                    onCheckedChange = { viewModel.isDemo.value = it },
+                    showDivider = false
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -579,39 +573,43 @@ private fun LoginFormCard(
         ) {
             OutlinedButton(
                 onClick = { viewModel.saveCurrentProfile() },
-                modifier = Modifier.weight(1f).height(38.dp),
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, syno.borderStrong),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(44.dp),
+                shape = CircleShape,
+                border = BorderStroke(0.8.dp, syno.borderStrong),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
             ) {
-                Icon(Icons.Default.BookmarkBorder, contentDescription = null, modifier = Modifier.size(15.dp))
-                Spacer(modifier = Modifier.width(5.dp))
-                Text("Lưu máy chủ", fontSize = 12.sp, color = syno.textPrimary)
+                Icon(Icons.Rounded.BookmarkBorder, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.textPrimary)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Lưu máy chủ", fontSize = 13.sp, color = syno.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
 
             OutlinedButton(
                 onClick = { viewModel.clearForm() },
-                modifier = Modifier.weight(1f).height(38.dp),
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, syno.borderStrong),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(44.dp),
+                shape = CircleShape,
+                border = BorderStroke(0.8.dp, syno.borderStrong),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
             ) {
-                Icon(Icons.Default.ClearAll, contentDescription = null, modifier = Modifier.size(15.dp))
-                Spacer(modifier = Modifier.width(5.dp))
-                Text("Xóa trắng form", fontSize = 12.sp, color = syno.textPrimary)
+                Icon(Icons.Rounded.ClearAll, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.textPrimary)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Xóa form", fontSize = 13.sp, color = syno.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = { viewModel.login() },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
-            shape = RoundedCornerShape(24.dp),
+                .height(50.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (isDemo) SynologyEmerald else SynologyBlue,
+                containerColor = if (isDemo) syno.signalGreen else syno.accent,
                 contentColor = Color.White
             ),
             enabled = loginState !is UiState.Loading
@@ -625,10 +623,53 @@ private fun LoginFormCard(
             } else {
                 Text(
                     text = if (isDemo) "Bắt đầu trải nghiệm Demo" else "Kết nối vào Synology NAS",
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LoginSwitchRow(
+    title: String,
+    checked: Boolean,
+    accentColor: Color? = null,
+    onCheckedChange: (Boolean) -> Unit,
+    showDivider: Boolean
+) {
+    val syno = SynoTheme.colors
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable { onCheckedChange(!checked) }
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                fontSize = 13.sp,
+                fontWeight = if (checked && accentColor != null) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (checked && accentColor != null) accentColor else syno.textPrimary,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            )
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+        }
+        if (showDivider) {
+            HorizontalDivider(
+                color = syno.separator,
+                thickness = 0.6.dp,
+                modifier = Modifier.padding(start = 14.dp)
+            )
         }
     }
 }

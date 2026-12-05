@@ -5,11 +5,11 @@ import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,13 +21,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.BuildConfig
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
 import com.khoavo.kvsynology.presentation.i18n.LocalAppStrings
 import com.khoavo.kvsynology.presentation.theme.*
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -38,6 +38,7 @@ fun SettingsScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val language by viewModel.language.collectAsState()
@@ -52,335 +53,240 @@ fun SettingsScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showChangelogDialog by remember { mutableStateOf(false) }
 
-    val cards: List<@Composable () -> Unit> = listOf(
-        // 1. Language Card
+    val sections: List<@Composable () -> Unit> = listOf(
+        // 1. Appearance & Language (Grouped Apple System Settings Card)
         {
-            SynoCard {
-                SettingsCardHeader(icon = Icons.Default.Translate, title = strings.languageSetting)
-                Spacer(modifier = Modifier.height(10.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SynoFilterChip(
-                        label = "🇻🇳 Tiếng Việt",
-                        selected = language == "vi",
-                        onClick = { viewModel.setLanguage("vi") }
+            SynoGroupedListSection(
+                title = "Giao diện & Ngôn ngữ",
+                footer = "Chọn ngôn ngữ hiển thị và giao diện Sáng / Tối đồng bộ với hệ thống."
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SynoIconBadgeTile(icon = Icons.Rounded.Translate, tint = syno.signalBlue)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(strings.languageSetting, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
+                    }
+                    SynoSegmentedControl(
+                        items = listOf("Tiếng Việt", "English"),
+                        selectedIndex = if (language == "en") 1 else 0,
+                        onSelect = { idx -> viewModel.setLanguage(if (idx == 1) "en" else "vi") }
                     )
-                    SynoFilterChip(
-                        label = "🇬🇧 English",
-                        selected = language == "en",
-                        onClick = { viewModel.setLanguage("en") }
+
+                    HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SynoIconBadgeTile(icon = Icons.Rounded.Palette, tint = syno.signalPurple)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(strings.themeSetting, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
+                    }
+                    val themeIndex = when (theme) {
+                        "system" -> 1
+                        "light" -> 2
+                        else -> 0
+                    }
+                    SynoSegmentedControl(
+                        items = listOf(strings.themeDark, strings.themeSystem, strings.themeLight),
+                        selectedIndex = themeIndex,
+                        onSelect = { idx ->
+                            val target = when (idx) {
+                                1 -> "system"
+                                2 -> "light"
+                                else -> "dark"
+                            }
+                            viewModel.setTheme(target)
+                        }
                     )
                 }
             }
         },
-        // 2. Theme Card
-        {
-            SynoCard {
-                SettingsCardHeader(icon = Icons.Default.Palette, title = strings.themeSetting)
-                Spacer(modifier = Modifier.height(10.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SynoFilterChip(
-                        label = strings.themeDark,
-                        selected = theme == "dark" || theme == "oled",
-                        onClick = { viewModel.setTheme("dark") }
-                    )
-                    SynoFilterChip(
-                        label = strings.themeSystem,
-                        selected = theme == "system",
-                        onClick = { viewModel.setTheme("system") }
-                    )
-                    SynoFilterChip(
-                        label = strings.themeLight,
-                        selected = theme == "light",
-                        onClick = { viewModel.setTheme("light") }
-                    )
-                }
-            }
-        },
-        // 3. Experience Mode Card
-        {
-            SynoCard {
-                SettingsCardHeader(icon = Icons.Default.Tune, title = strings.experienceMode)
-                Spacer(modifier = Modifier.height(10.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SynoFilterChip(
-                        label = strings.expBeginner,
-                        selected = expMode == "beginner",
-                        onClick = { viewModel.setExperienceMode("beginner") }
-                    )
-                    SynoFilterChip(
-                        label = strings.expAdvanced,
-                        selected = expMode == "advance",
-                        onClick = { viewModel.setExperienceMode("advance") }
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = if (expMode == "beginner") strings.expBeginnerDesc else strings.expAdvancedDesc,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = syno.textSecondary
-                )
-            }
-        },
-        // 4. Session Status Card
+        // 2. Experience Mode & Session Status
         {
             val liveDemo = sessionIsDemo
-            SynoCard {
-                SettingsCardHeader(icon = Icons.Default.Dns, title = "Trạng thái phiên làm việc")
-                Spacer(modifier = Modifier.height(10.dp))
-                SynoStatusBadge(
-                    text = when (liveDemo) {
-                        true -> "● DEMO — dữ liệu mô phỏng"
-                        false -> "● NAS THẬT${if (sessionHost.isNotBlank()) " ($sessionHost)" else ""}"
-                        null -> "● Chưa đăng nhập"
-                    },
-                    color = when (liveDemo) {
-                        true -> SynologyAmber
-                        false -> SynologyEmerald
-                        null -> syno.textSecondary
+            SynoGroupedListSection(
+                title = "Chế độ & Phiên kết nối",
+                footer = if (expMode == "beginner") strings.expBeginnerDesc else strings.expAdvancedDesc
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SynoIconBadgeTile(icon = Icons.Rounded.Tune, tint = syno.signalTeal)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(strings.experienceMode, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = syno.textPrimary)
                     }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = if (liveDemo == true) {
-                        "Đang trong chế độ trải nghiệm Demo. Bạn có thể đăng xuất và kết nối với máy chủ Synology NAS thật tại màn hình đăng nhập."
-                    } else {
-                        "Đang kết nối bảo mật trực tiếp với máy chủ Synology NAS."
-                    },
-                    fontSize = 12.sp,
-                    color = syno.textSecondary
-                )
-            }
-        },
-        // 5. Local AI Assistant Card
-        {
-            SynoCard {
-                SettingsCardHeader(icon = Icons.Default.AutoAwesome, title = strings.aiCopilotConfig)
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
-                        Text(strings.aiChatBubbleToggle, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = syno.textPrimary)
-                        Text(strings.aiChatBubbleDesc, fontSize = 12.sp, color = syno.textSecondary)
-                    }
-                    Switch(
-                        checked = showAiBubble,
-                        onCheckedChange = { viewModel.setShowAiBubble(it) }
+                    SynoSegmentedControl(
+                        items = listOf(
+                            strings.expBeginner.substringBefore(" ("),
+                            strings.expAdvanced.substringBefore(" (")
+                        ),
+                        selectedIndex = if (expMode == "beginner") 0 else 1,
+                        onSelect = { idx -> viewModel.setExperienceMode(if (idx == 0) "beginner" else "advance") }
                     )
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(color = syno.borderSubtle)
-                Spacer(modifier = Modifier.height(10.dp))
+                HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SynoStatusBadge(text = "💻 ${strings.aiLocalMode}", color = SynologyEmerald)
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = syno.cardInner
-                    ) {
-                        Text(
-                            text = aiModel,
-                            fontSize = 11.sp,
-                            color = syno.textSecondary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                SynoInsetRow(
+                    title = "Trạng thái phiên làm việc",
+                    subtitle = if (liveDemo == true) {
+                        "Chế độ Demo mô phỏng. Đăng xuất để kết nối Synology NAS thật."
+                    } else {
+                        "Kết nối bảo mật trực tiếp với máy chủ Synology NAS."
+                    },
+                    icon = Icons.Rounded.Dns,
+                    iconTint = when (liveDemo) {
+                        true -> syno.signalOrange
+                        false -> syno.signalGreen
+                        null -> syno.textSecondary
+                    },
+                    showDivider = false,
+                    trailingContent = {
+                        SynoStatusBadge(
+                            text = when (liveDemo) {
+                                true -> "DEMO"
+                                false -> if (sessionHost.isNotBlank()) sessionHost else "NAS THẬT"
+                                null -> "Chưa kết nối"
+                            },
+                            color = when (liveDemo) {
+                                true -> syno.signalOrange
+                                false -> syno.signalGreen
+                                null -> syno.textSecondary
+                            }
                         )
                     }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = strings.aiLocalModeDesc,
-                    fontSize = 12.sp,
-                    color = syno.textSecondary,
-                    lineHeight = 17.sp
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SynologyEmerald, modifier = Modifier.size(15.dp))
-                    Text(
-                        text = strings.aiLocalReady,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = SynologyEmerald
-                    )
-                }
             }
         },
-        // 6. App Update & Changelog Card
+        // 3. Local AI Assistant
         {
-            SynoCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SettingsCardHeader(
-                        icon = Icons.Default.SystemUpdate,
-                        title = "Cập nhật ứng dụng APK",
-                        modifier = Modifier.weight(1f)
-                    )
-                    SynoStatusBadge(text = "v${BuildConfig.VERSION_NAME}", color = SynologyEmerald)
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Kiểm tra phiên bản APK mới nhất, xem nhật ký cập nhật và tải trực tiếp từ syno.vndns.net.",
-                    fontSize = 12.sp,
-                    color = syno.textSecondary,
-                    lineHeight = 17.sp
+            SynoGroupedListSection(
+                title = "Trợ lý AI",
+                footer = strings.aiLocalModeDesc
+            ) {
+                SynoInsetRow(
+                    title = strings.aiChatBubbleToggle,
+                    subtitle = strings.aiChatBubbleDesc,
+                    icon = Icons.Rounded.AutoAwesome,
+                    iconTint = syno.signalBlue,
+                    showDivider = true,
+                    onClick = { viewModel.setShowAiBubble(!showAiBubble) },
+                    trailingContent = {
+                        Switch(
+                            checked = showAiBubble,
+                            onCheckedChange = { viewModel.setShowAiBubble(it) }
+                        )
+                    }
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = { viewModel.checkForUpdate() },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        enabled = updateState !is UiState.Loading
-                    ) {
-                        if (updateState is UiState.Loading) {
-                            CircularProgressIndicator(modifier = Modifier.size(15.dp), color = Color.White, strokeWidth = 2.dp)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Đang kiểm...", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        } else {
-                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Kiểm tra", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                SynoInsetRow(
+                    title = strings.aiLocalMode,
+                    subtitle = strings.aiLocalReady,
+                    icon = Icons.Rounded.Memory,
+                    iconTint = syno.signalGreen,
+                    trailingText = aiModel,
+                    showDivider = false
+                )
+            }
+        },
+        // 4. App Updates & Changelog
+        {
+            SynoGroupedListSection(
+                title = "Cập nhật ứng dụng",
+                footer = "Kiểm tra phiên bản APK mới nhất từ syno.vndns.net."
+            ) {
+                SynoInsetRow(
+                    title = "Phiên bản hiện tại",
+                    subtitle = "v${BuildConfig.VERSION_NAME}",
+                    icon = Icons.Rounded.SystemUpdate,
+                    iconTint = syno.signalGreen,
+                    showDivider = true,
+                    trailingContent = {
+                        SynoStatusBadge(text = "v${BuildConfig.VERSION_NAME}", color = syno.signalGreen)
                     }
-
-                    OutlinedButton(
-                        onClick = { showChangelogDialog = true },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(24.dp),
-                        border = BorderStroke(1.dp, syno.borderStrong),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Icon(Icons.Default.HistoryEdu, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Nhật ký", fontSize = 12.sp, color = syno.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
+                )
+                SynoInsetRow(
+                    title = "Nhật ký thay đổi",
+                    icon = Icons.Rounded.HistoryEdu,
+                    iconTint = syno.signalOrange,
+                    showChevron = true,
+                    showDivider = true,
+                    onClick = { showChangelogDialog = true }
+                )
+                SynoInsetRow(
+                    title = "Tải APK trực tiếp",
+                    subtitle = "syno.vndns.net",
+                    icon = Icons.Rounded.Download,
+                    iconTint = syno.signalBlue,
+                    showChevron = true,
+                    showDivider = true,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SettingsViewModel.DIRECT_APK_URL)).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         runCatching { context.startActivity(intent) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, syno.borderStrong)
-                ) {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp), tint = SynologyEmerald)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Tải APK trực tiếp (syno.vndns.net)", fontSize = 12.sp, color = syno.textPrimary)
+                    }
+                )
+                Box(modifier = Modifier.padding(14.dp)) {
+                    Button(
+                        onClick = { viewModel.checkForUpdate() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White),
+                        enabled = updateState !is UiState.Loading
+                    ) {
+                        if (updateState is UiState.Loading) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Đang kiểm tra...", fontSize = 14.sp)
+                        } else {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Kiểm tra cập nhật", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
         },
-        // 7. About & KV Ecosystem Card
+        // 5. About & Ecosystem Links
         {
-            SynoCard {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    SynoBrandMark(size = 42.dp)
-                    Column {
-                        Text(
-                            text = "KV Synology Manager",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = syno.textPrimary
-                        )
-                        Text(
-                            text = "Phiên bản v${BuildConfig.VERSION_NAME} • Phone / Foldable / Tablet",
-                            fontSize = 12.sp,
-                            color = syno.textSecondary
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = "Ứng dụng quản trị Synology NAS chuyên nghiệp cho Android. Hỗ trợ màn hình gập & máy tính bảng, giám sát phần cứng thời gian thực, File Station, Docker, Download Station, Firewall, Reverse Proxy và Trợ lý AI.",
-                    fontSize = 12.sp,
-                    color = syno.textSecondary,
-                    lineHeight = 18.sp
+            SynoGroupedListSection(
+                title = "Thông tin & Hỗ trợ",
+                footer = "KV Synology Manager • Hỗ trợ Mobile, Foldable, Tablet & Desktop."
+            ) {
+                SynoInsetRow(
+                    title = "KV Synology Manager",
+                    subtitle = "v${BuildConfig.VERSION_NAME}",
+                    icon = Icons.Rounded.Info,
+                    iconTint = syno.signalBlue,
+                    showDivider = true
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = syno.borderSubtle)
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = "CỔNG KẾT NỐI & HỖ TRỢ",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    color = syno.accentBright
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedButton(
+                SynoInsetRow(
+                    title = "Cổng ứng dụng KV (Portal)",
+                    subtitle = "https://syno.vndns.net",
+                    icon = Icons.Rounded.Public,
+                    iconTint = syno.signalTeal,
+                    showChevron = true,
+                    showDivider = true,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://syno.vndns.net")).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         runCatching { context.startActivity(intent) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, syno.borderSubtle)
-                ) {
-                    Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(18.dp), tint = syno.accentBright)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Cổng ứng dụng KV (Portal)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = syno.textPrimary)
-                        Text("https://syno.vndns.net", fontSize = 11.sp, color = syno.accentBright)
                     }
-                    Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.textSecondary)
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedButton(
+                )
+                SynoInsetRow(
+                    title = "Facebook Fanpage",
+                    subtitle = "fb.com/syno.vndns.net",
+                    icon = Icons.Rounded.ThumbUp,
+                    iconTint = syno.signalBlue,
+                    showChevron = true,
+                    showDivider = false,
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://fb.com/syno.vndns.net")).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         runCatching { context.startActivity(intent) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, syno.borderSubtle)
-                ) {
-                    Icon(Icons.Default.ThumbUp, contentDescription = null, modifier = Modifier.size(18.dp), tint = syno.accentBright)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Facebook Fanpage", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = syno.textPrimary)
-                        Text("fb.com/syno.vndns.net", fontSize = 11.sp, color = syno.accentBright)
                     }
-                    Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.textSecondary)
-                }
+                )
             }
         }
     )
@@ -394,34 +300,31 @@ fun SettingsScreen(
             )
 
             SynoResponsiveContentContainer(
-                maxWidth = 1080.dp,
                 modifier = Modifier.weight(1f)
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     adaptiveGridItems(
-                        items = cards,
-                        columns = windowState.cardGridColumns
-                    ) { renderCard ->
-                        renderCard()
+                        items = sections,
+                        columns = windowState.cardGridColumns.coerceAtMost(2)
+                    ) { renderSection ->
+                        renderSection()
                     }
 
                     item {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Button(
-                            onClick = { showLogoutDialog = true },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White)
-                        ) {
-                            Icon(Icons.Default.Logout, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(strings.logout, fontWeight = FontWeight.Bold)
+                        SynoGroupedListSection {
+                            SynoInsetRow(
+                                title = strings.logout,
+                                icon = Icons.Rounded.Logout,
+                                iconTint = syno.signalRed,
+                                titleColor = syno.signalRed,
+                                showDivider = false,
+                                onClick = { showLogoutDialog = true }
+                            )
                         }
                     }
                 }
@@ -432,7 +335,7 @@ fun SettingsScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = { Text(strings.logoutConfirmTitle, color = syno.textPrimary, fontWeight = FontWeight.Bold) },
             text = { Text(strings.logoutConfirmMsg, color = syno.textSecondary) },
             confirmButton = {
@@ -443,14 +346,19 @@ fun SettingsScreen(
                             onLogout()
                         }
                     },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.signalRed, contentColor = Color.White)
                 ) {
                     Text(strings.logout)
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showLogoutDialog = false }, shape = RoundedCornerShape(24.dp)) {
+                OutlinedButton(
+                    onClick = { showLogoutDialog = false },
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) {
                     Text(strings.cancel)
                 }
             }
@@ -462,12 +370,12 @@ fun SettingsScreen(
             val info = state.data
             AlertDialog(
                 onDismissRequest = { viewModel.dismissUpdateDialog() },
-                containerColor = syno.chromeSurface,
+                containerColor = syno.chromeElevated,
                 icon = {
                     Icon(
-                        if (info.isUpdateAvailable) Icons.Default.NewReleases else Icons.Default.CheckCircle,
+                        if (info.isUpdateAvailable) Icons.Rounded.NewReleases else Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        tint = if (info.isUpdateAvailable) SynologyAmber else SynologyEmerald,
+                        tint = if (info.isUpdateAvailable) syno.signalOrange else syno.signalGreen,
                         modifier = Modifier.size(32.dp)
                     )
                 },
@@ -486,7 +394,7 @@ fun SettingsScreen(
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Bản mới nhất:", fontSize = 13.sp, color = syno.textSecondary)
-                            Text("v${info.latestVersion}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (info.isUpdateAvailable) SynologyAmber else SynologyEmerald)
+                            Text("v${info.latestVersion}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (info.isUpdateAvailable) syno.signalOrange else syno.signalGreen)
                         }
                         if (info.releaseDate.isNotBlank()) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -494,14 +402,14 @@ fun SettingsScreen(
                                 Text(info.releaseDate, fontSize = 12.sp, color = syno.textPrimary)
                             }
                         }
-                        HorizontalDivider(color = syno.borderSubtle)
+                        HorizontalDivider(color = syno.separator)
                         Text("Điểm nổi bật trong bản v${info.latestVersion}:", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = syno.textPrimary)
                         val latestNotes = info.changelog.firstOrNull()?.highlights ?: emptyList()
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             latestNotes.take(4).forEach { note ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("•", color = syno.accentBright, fontWeight = FontWeight.Bold)
-                                    Text(note, fontSize = 11.sp, color = syno.textSecondary, lineHeight = 15.sp)
+                                    Text(note, fontSize = 12.sp, color = syno.textSecondary, lineHeight = 16.sp)
                                 }
                             }
                         }
@@ -517,19 +425,24 @@ fun SettingsScreen(
                             runCatching { context.startActivity(intent) }
                             viewModel.dismissUpdateDialog()
                         },
-                        shape = RoundedCornerShape(24.dp),
+                        shape = CircleShape,
+                        modifier = Modifier.heightIn(min = 44.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (info.isUpdateAvailable) SynologyAmber else SynologyBlue,
+                            containerColor = if (info.isUpdateAvailable) syno.signalOrange else syno.accent,
                             contentColor = Color.White
                         )
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(if (info.isUpdateAvailable) "Tải bản mới" else "Mở trang tải")
                     }
                 },
                 dismissButton = {
-                    OutlinedButton(onClick = { viewModel.dismissUpdateDialog() }, shape = RoundedCornerShape(24.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.dismissUpdateDialog() },
+                        shape = CircleShape,
+                        modifier = Modifier.heightIn(min = 44.dp)
+                    ) {
                         Text("Đóng")
                     }
                 }
@@ -538,12 +451,16 @@ fun SettingsScreen(
         is UiState.Error -> {
             AlertDialog(
                 onDismissRequest = { viewModel.dismissUpdateDialog() },
-                containerColor = syno.chromeSurface,
-                icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = SynologyRose) },
+                containerColor = syno.chromeElevated,
+                icon = { Icon(Icons.Rounded.Warning, contentDescription = null, tint = syno.signalRed) },
                 title = { Text("Lỗi kiểm tra cập nhật", color = syno.textPrimary) },
                 text = { Text(state.message, color = syno.textSecondary) },
                 confirmButton = {
-                    Button(onClick = { viewModel.dismissUpdateDialog() }, shape = RoundedCornerShape(24.dp)) { Text("Đóng") }
+                    Button(
+                        onClick = { viewModel.dismissUpdateDialog() },
+                        shape = CircleShape,
+                        modifier = Modifier.heightIn(min = 44.dp)
+                    ) { Text("Đóng") }
                 }
             )
         }
@@ -553,10 +470,10 @@ fun SettingsScreen(
     if (showChangelogDialog) {
         AlertDialog(
             onDismissRequest = { showChangelogDialog = false },
-            containerColor = syno.chromeSurface,
+            containerColor = syno.chromeElevated,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.HistoryEdu, contentDescription = null, tint = syno.accentBright, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.HistoryEdu, contentDescription = null, tint = syno.accentBright, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Nhật ký thay đổi", fontWeight = FontWeight.Bold, color = syno.textPrimary)
                 }
@@ -588,20 +505,20 @@ fun SettingsScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            HorizontalDivider(color = syno.borderSubtle)
+                            HorizontalDivider(color = syno.separator)
                             Spacer(modifier = Modifier.height(6.dp))
                             ver.highlights.forEach { h ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 2.dp)) {
-                                    Text("✔", fontSize = 11.sp, color = SynologyEmerald)
-                                    Text(h, fontSize = 11.sp, lineHeight = 16.sp, color = syno.textPrimary)
+                                    Text("✓", fontSize = 12.sp, color = syno.signalGreen, fontWeight = FontWeight.Bold)
+                                    Text(h, fontSize = 12.sp, lineHeight = 17.sp, color = syno.textPrimary)
                                 }
                             }
                             if (ver.details.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 ver.details.forEach { d ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 1.dp)) {
-                                        Text("–", fontSize = 11.sp, color = syno.textSecondary)
-                                        Text(d, fontSize = 11.sp, color = syno.textSecondary, lineHeight = 15.sp)
+                                        Text("–", fontSize = 12.sp, color = syno.textSecondary)
+                                        Text(d, fontSize = 12.sp, color = syno.textSecondary, lineHeight = 16.sp)
                                     }
                                 }
                             }
@@ -612,39 +529,13 @@ fun SettingsScreen(
             confirmButton = {
                 Button(
                     onClick = { showChangelogDialog = false },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                    shape = CircleShape,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
                 ) {
                     Text("Đóng")
                 }
             }
-        )
-    }
-}
-
-@Composable
-private fun SettingsCardHeader(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    modifier: Modifier = Modifier
-) {
-    val syno = SynoTheme.colors
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = syno.accentBright,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = title,
-            style = SynoTitle03.copy(color = syno.textPrimary),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }

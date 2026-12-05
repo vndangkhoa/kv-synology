@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.CountryTrafficSummary
 import com.khoavo.kvsynology.domain.model.NetworkConnectionItem
 import com.khoavo.kvsynology.domain.model.NetworkInterfaceInfo
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.common.formatSpeed
@@ -37,6 +38,7 @@ fun TrafficScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val trafficState by viewModel.trafficState.collectAsState()
@@ -53,11 +55,6 @@ fun TrafficScreen(
         }
     }
 
-    val tabs = listOf(
-        0 to "Lưu lượng & GeoIP",
-        1 to strings.networkInterfaces
-    )
-
     SynoAmbientBackground {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -66,29 +63,25 @@ fun TrafficScreen(
                     subtitle = "Kết nối theo quốc gia & giao diện mạng",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.setAutoRefresh(!autoRefresh) }) {
+                        IconButton(onClick = { viewModel.setAutoRefresh(!autoRefresh) }, modifier = Modifier.size(44.dp)) {
                             Icon(
-                                if (autoRefresh) Icons.Default.PauseCircle else Icons.Default.PlayCircle,
+                                if (autoRefresh) Icons.Rounded.PauseCircle else Icons.Rounded.PlayCircle,
                                 contentDescription = if (autoRefresh) "Tắt tự động làm mới" else "Bật tự động làm mới (5s)",
-                                tint = if (autoRefresh) SynologyEmerald else syno.textSecondary
+                                tint = if (autoRefresh) syno.signalGreen else syno.textSecondary
                             )
                         }
-                        IconButton(onClick = { viewModel.loadTraffic() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadTraffic() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
 
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = hPad, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(tabs) { (idx, label) ->
-                        SynoFilterChip(
-                            label = label,
-                            selected = selectedTab == idx,
-                            onClick = { selectedTab = idx }
+                SynoResponsiveContentContainer {
+                    Box(modifier = Modifier.padding(horizontal = hPad, vertical = 6.dp)) {
+                        SynoSegmentedControl(
+                            items = listOf("Lưu lượng & GeoIP", strings.networkInterfaces),
+                            selectedIndex = selectedTab,
+                            onSelect = { selectedTab = it }
                         )
                     }
                 }
@@ -102,7 +95,7 @@ fun TrafficScreen(
                         )
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Không có dữ liệu lưu lượng mạng",
-                            icon = Icons.Default.Public
+                            icon = Icons.Rounded.Public
                         )
                         is UiState.Success -> {
                             val data = state.data
@@ -116,38 +109,41 @@ fun TrafficScreen(
                                     }
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
                                         item {
                                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Row(
-                                                    modifier = Modifier.fillMaxWidth(),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(IntrinsicSize.Max),
                                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                                 ) {
-                                                    SynoCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
+                                                    SynoCard(modifier = Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(14.dp)) {
                                                         Text(strings.activeConnections, style = MaterialTheme.typography.labelSmall, color = syno.textSecondary, maxLines = 1)
+                                                        Spacer(modifier = Modifier.height(6.dp))
+                                                        Text("${data.totalConnections}", style = SynoMetricNumber.copy(fontSize = 22.sp, color = syno.signalBlue))
                                                         Spacer(modifier = Modifier.height(4.dp))
-                                                        Text("${data.totalConnections}", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = SynoBlueBright)
                                                         Text(
                                                             "LAN ${data.localConnections} • NET ${data.inboundConnections}",
-                                                            fontSize = 11.sp,
+                                                            fontSize = 12.sp,
                                                             color = syno.textSecondary,
                                                             maxLines = 1
                                                         )
                                                     }
-                                                    SynoCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                                                        Text("↓ RX / ↑ TX", style = MaterialTheme.typography.labelSmall, color = syno.textSecondary, maxLines = 1)
-                                                        Spacer(modifier = Modifier.height(4.dp))
-                                                        Text("↓ ${formatSpeed(data.currentInboundSpeed)}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = SynoBlueBright, maxLines = 1)
-                                                        Text("↑ ${formatSpeed(data.currentOutboundSpeed)}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = SynologyEmerald, maxLines = 1)
+                                                    SynoCard(modifier = Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(14.dp)) {
+                                                        Text("RX / TX", style = MaterialTheme.typography.labelSmall, color = syno.textSecondary, maxLines = 1)
+                                                        Spacer(modifier = Modifier.height(6.dp))
+                                                        Text("↓ ${formatSpeed(data.currentInboundSpeed)}", style = SynoMetricNumber.copy(fontSize = 16.sp, color = syno.signalBlue), maxLines = 1)
+                                                        Text("↑ ${formatSpeed(data.currentOutboundSpeed)}", style = SynoMetricNumber.copy(fontSize = 16.sp, color = syno.signalGreen), maxLines = 1)
                                                     }
                                                 }
                                                 if (autoRefresh) {
-                                                    Text(
-                                                        "● Tự động làm mới mỗi 5 giây",
-                                                        fontSize = 11.sp,
-                                                        color = SynologyEmerald
+                                                    SynoStatusBadge(
+                                                        text = "Tự động làm mới mỗi 5 giây",
+                                                        color = syno.signalGreen,
+                                                        icon = Icons.Rounded.Sync
                                                     )
                                                 }
                                             }
@@ -163,7 +159,7 @@ fun TrafficScreen(
 
                                         item {
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                val dirs = listOf("all" to "Tất cả", "local" to "🏠 LAN", "inbound" to "🌐 Internet")
+                                                val dirs = listOf("all" to "Tất cả", "local" to "LAN", "inbound" to "Internet")
                                                 items(dirs) { (key, label) ->
                                                     SynoFilterChip(
                                                         label = label,
@@ -193,7 +189,7 @@ fun TrafficScreen(
                                             item {
                                                 SynoStateEmpty(
                                                     message = "Không có kết nối nào khớp bộ lọc",
-                                                    icon = Icons.Default.SearchOff
+                                                    icon = Icons.Rounded.SearchOff
                                                 )
                                             }
                                         } else {
@@ -211,14 +207,23 @@ fun TrafficScreen(
                                 } else {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        adaptiveGridItems(
-                                            items = data.interfaces,
-                                            columns = windowState.cardGridColumns
-                                        ) { nic ->
-                                            NetworkInterfaceCard(nic = nic)
+                                        if (data.interfaces.isEmpty()) {
+                                            item {
+                                                SynoStateEmpty(
+                                                    message = "Không tìm thấy giao diện mạng (NIC)",
+                                                    icon = Icons.Rounded.SettingsEthernet
+                                                )
+                                            }
+                                        } else {
+                                            adaptiveGridItems(
+                                                items = data.interfaces,
+                                                columns = windowState.cardGridColumns
+                                            ) { nic ->
+                                                NetworkInterfaceCard(nic = nic)
+                                            }
                                         }
                                     }
                                 }
@@ -232,7 +237,7 @@ fun TrafficScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(16.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomChromePadding + 14.dp)
             )
         }
     }
@@ -267,7 +272,9 @@ fun ConnectionItemRow(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
             ) {
                 Text(conn.geo.flagEmoji, fontSize = 22.sp)
                 Spacer(modifier = Modifier.width(10.dp))
@@ -275,7 +282,7 @@ fun ConnectionItemRow(
                     Text(
                         conn.processName,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         color = syno.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -291,7 +298,7 @@ fun ConnectionItemRow(
                 }
             }
 
-            SynoStatusBadge(text = conn.protocol, color = SynoBlueBright)
+            SynoStatusBadge(text = conn.protocol, color = syno.signalBlue)
         }
     }
 }
@@ -308,7 +315,9 @@ fun CountryRow(country: CountryTrafficSummary, total: Int) {
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
             ) {
                 Text(country.flagEmoji, fontSize = 24.sp)
                 Spacer(modifier = Modifier.width(12.dp))
@@ -316,23 +325,21 @@ fun CountryRow(country: CountryTrafficSummary, total: Int) {
                     Text(
                         country.countryName,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         color = syno.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "${country.activeConnections} kết nối",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = syno.textSecondary
                     )
                 }
             }
             Text(
                 "$pct%",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = SynoBlueBright
+                style = SynoMetricNumber.copy(fontSize = 17.sp, color = syno.signalBlue)
             )
         }
     }
@@ -349,39 +356,52 @@ fun NetworkInterfaceCard(nic: NetworkInterfaceInfo) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Icon(Icons.Default.Router, contentDescription = null, tint = syno.accentBright)
-                Spacer(modifier = Modifier.width(10.dp))
+                SynoIconBadgeTile(
+                    icon = Icons.Rounded.Router,
+                    tint = if (isUp) syno.signalGreen else syno.textSecondary,
+                    size = 38.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 20.dp
+                )
+                Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(nic.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = syno.textPrimary)
+                    Text(nic.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = syno.textPrimary)
                     Text(nic.ip, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = syno.textSecondary)
                 }
             }
             SynoStatusBadge(
-                text = if (isUp) "CONNECTED (${nic.speedMbps} Mbps)" else "DISCONNECTED",
-                color = if (isUp) SynologyEmerald else syno.textSecondary
+                text = if (isUp) "${nic.speedMbps} Mbps" else "OFFLINE",
+                color = if (isUp) syno.signalGreen else syno.textSecondary,
+                icon = if (isUp) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel
             )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = syno.borderSubtle)
-        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
+        Spacer(modifier = Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             if (nic.mac.isNotBlank()) {
-                Text("MAC: ${nic.mac}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = syno.textSecondary, maxLines = 1)
+                Text("MAC: ${nic.mac}", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = syno.textSecondary, maxLines = 1)
             }
-            Text("Subnet: ${nic.mask}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = syno.textSecondary, maxLines = 1)
+            Text("Mask: ${nic.mask}", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = syno.textSecondary, maxLines = 1)
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("↓ RX: ${nic.rxBytes / (1024 * 1024)} MB", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = SynoBlueBright)
-            Text("↑ TX: ${nic.txBytes / (1024 * 1024)} MB", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = SynologyEmerald)
+            Text(
+                "↓ RX: ${nic.rxBytes / (1024 * 1024)} MB",
+                style = SynoCaption02.copy(fontWeight = FontWeight.SemiBold, color = syno.signalBlue, fontFeatureSettings = "tnum")
+            )
+            Text(
+                "↑ TX: ${nic.txBytes / (1024 * 1024)} MB",
+                style = SynoCaption02.copy(fontWeight = FontWeight.SemiBold, color = syno.signalGreen, fontFeatureSettings = "tnum")
+            )
         }
     }
 }
@@ -398,7 +418,7 @@ fun ConnectionDetailsDialog(
     val clipboard = LocalClipboardManager.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(conn.geo.flagEmoji, fontSize = 20.sp)
@@ -411,7 +431,7 @@ fun ConnectionDetailsDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Tiến trình: ${conn.processName}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = syno.textPrimary)
+                Text("Tiến trình: ${conn.processName}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = syno.textPrimary)
                 Text("Giao thức: ${conn.protocol} (${conn.state})", fontSize = 13.sp, color = syno.textSecondary)
                 Text("Địa chỉ cục bộ: ${conn.localAddress}:${conn.localPort}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = syno.textPrimary)
                 Text("Địa chỉ từ xa: ${conn.remoteAddress}:${conn.remotePort}", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = syno.textPrimary)
@@ -419,28 +439,30 @@ fun ConnectionDetailsDialog(
                 Text("Nhà mạng (ISP): ${conn.geo.isp}", fontSize = 13.sp, color = syno.textSecondary)
                 TextButton(
                     onClick = { clipboard.setText(AnnotatedString("${conn.remoteAddress}:${conn.remotePort}")) },
-                    contentPadding = PaddingValues(0.dp)
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp), tint = syno.accentBright)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Sao chép IP", fontSize = 12.sp, color = syno.accentBright)
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp), tint = syno.accentBright)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Sao chép IP", fontSize = 13.sp, color = syno.accentBright)
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = onBlockIp,
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyRose, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.signalRed, contentColor = Color.White)
             ) {
-                Icon(Icons.Default.Block, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(strings.blockIp)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onKick, shape = RoundedCornerShape(24.dp)) {
-                Icon(Icons.Default.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
+            OutlinedButton(onClick = onKick, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
+                Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(strings.kickSession)
             }

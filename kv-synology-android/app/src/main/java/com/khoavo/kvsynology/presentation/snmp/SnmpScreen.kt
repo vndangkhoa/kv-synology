@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.SnmpDevice
 import com.khoavo.kvsynology.domain.model.SnmpSensor
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.common.formatSensorValue
@@ -38,6 +39,7 @@ fun SnmpScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val snmpState by viewModel.snmpState.collectAsState()
@@ -54,8 +56,8 @@ fun SnmpScreen(
                     subtitle = "Cảm biến phần cứng & thiết bị SNMP từ xa",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.loadDevices() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadDevices() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
@@ -69,13 +71,13 @@ fun SnmpScreen(
                         )
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Không có thiết bị SNMP",
-                            icon = Icons.Default.Sensors
+                            icon = Icons.Rounded.Sensors
                         )
                         is UiState.Success -> {
                             SynoResponsiveContentContainer {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                    contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 84.dp),
                                     verticalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
                                     item {
@@ -87,13 +89,21 @@ fun SnmpScreen(
                                             ) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .padding(end = 8.dp)
                                                 ) {
-                                                    Icon(Icons.Default.SettingsInputAntenna, contentDescription = null, tint = syno.accentBright)
-                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    SynoIconBadgeTile(
+                                                        icon = Icons.Rounded.SettingsInputAntenna,
+                                                        tint = syno.signalOrange,
+                                                        size = 38.dp,
+                                                        cornerRadius = 10.dp,
+                                                        iconSize = 20.dp
+                                                    )
+                                                    Spacer(modifier = Modifier.width(12.dp))
                                                     Column {
-                                                        Text(strings.snmpServiceConfig, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = syno.textPrimary)
-                                                        Text("SNMP Agent trên DSM Cổng 161 (UDP)", fontSize = 12.sp, color = syno.textSecondary)
+                                                        Text(strings.snmpServiceConfig, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = syno.textPrimary)
+                                                        Text("SNMP Agent trên DSM Cổng 161 (UDP)", fontSize = 13.sp, color = syno.textSecondary)
                                                     }
                                                 }
                                                 Switch(
@@ -104,7 +114,7 @@ fun SnmpScreen(
 
                                             if (snmpServiceEnabled) {
                                                 Spacer(modifier = Modifier.height(12.dp))
-                                                HorizontalDivider(color = syno.borderSubtle)
+                                                HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
                                                 Spacer(modifier = Modifier.height(10.dp))
 
                                                 LazyRow(
@@ -113,7 +123,7 @@ fun SnmpScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     item {
-                                                        Text("${strings.snmpVersion}:", fontSize = 12.sp, color = syno.textSecondary)
+                                                        Text("${strings.snmpVersion}:", fontSize = 13.sp, color = syno.textSecondary)
                                                     }
                                                     items(listOf("v1", "v2c", "v3")) { v ->
                                                         SynoFilterChip(
@@ -130,18 +140,18 @@ fun SnmpScreen(
                                                     horizontalArrangement = Arrangement.SpaceBetween,
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
-                                                    Text("${strings.communityName}:", fontSize = 12.sp, color = syno.textSecondary)
+                                                    Text("${strings.communityName}:", fontSize = 13.sp, color = syno.textSecondary)
                                                     Surface(
-                                                        shape = RoundedCornerShape(6.dp),
+                                                        shape = RoundedCornerShape(8.dp),
                                                         color = syno.cardInner
                                                     ) {
                                                         Text(
                                                             communityName,
                                                             fontFamily = FontFamily.Monospace,
-                                                            fontWeight = FontWeight.Bold,
-                                                            fontSize = 12.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            fontSize = 13.sp,
                                                             color = syno.textPrimary,
-                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                                         )
                                                     }
                                                 }
@@ -173,13 +183,13 @@ fun SnmpScreen(
             FloatingActionButton(
                 onClick = { showAddDeviceDialog = true },
                 shape = CircleShape,
-                containerColor = SynologyBlue,
+                containerColor = syno.accent,
                 contentColor = Color.White,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                    .padding(end = 16.dp, bottom = bottomChromePadding + 14.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = strings.addSnmpDevice)
+                Icon(Icons.Rounded.Add, contentDescription = strings.addSnmpDevice)
             }
         }
     }
@@ -203,12 +213,18 @@ fun SnmpDeviceCard(device: SnmpDevice) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Icon(Icons.Default.Router, contentDescription = null, tint = syno.accentBright)
-                Spacer(modifier = Modifier.width(10.dp))
+                SynoIconBadgeTile(
+                    icon = Icons.Rounded.Router,
+                    tint = syno.signalBlue,
+                    size = 38.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 20.dp
+                )
+                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         device.name,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
                         color = syno.textPrimary,
                         maxLines = 1,
@@ -224,17 +240,17 @@ fun SnmpDeviceCard(device: SnmpDevice) {
                     )
                 }
             }
-            SynoStatusBadge(text = strings.connected, color = SynologyEmerald)
+            SynoStatusBadge(text = strings.connected, color = syno.signalGreen, icon = Icons.Rounded.CheckCircle)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = syno.borderSubtle)
+        HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
         Spacer(modifier = Modifier.height(10.dp))
 
-        Text(strings.sensors, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = syno.textSecondary)
+        Text(strings.sensors, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = syno.textSecondary)
         Spacer(modifier = Modifier.height(8.dp))
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             device.sensors.forEach { sensor ->
                 SnmpSensorRow(sensor = sensor)
             }
@@ -246,33 +262,33 @@ fun SnmpDeviceCard(device: SnmpDevice) {
 fun SnmpSensorRow(sensor: SnmpSensor) {
     val syno = SynoTheme.colors
     val icon: ImageVector = when (sensor.kind) {
-        "cpu" -> Icons.Default.Memory
-        "memory" -> Icons.Default.Storage
-        "uptime" -> Icons.Default.Timer
-        "traffic" -> Icons.Default.SwapVert
-        "fan" -> Icons.Default.Speed
-        "disk" -> Icons.Default.DeviceThermostat
-        else -> Icons.Default.Sensors
+        "cpu" -> Icons.Rounded.Memory
+        "memory" -> Icons.Rounded.Storage
+        "uptime" -> Icons.Rounded.Timer
+        "traffic" -> Icons.Rounded.SwapVert
+        "fan" -> Icons.Rounded.Speed
+        "disk" -> Icons.Rounded.DeviceThermostat
+        else -> Icons.Rounded.Sensors
     }
 
     val isWarning = sensor.status == "warn"
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(10.dp),
         color = syno.cardInner
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Icon(icon, contentDescription = null, tint = if (isWarning) SynologyRose else syno.accentBright, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
+                Icon(icon, contentDescription = null, tint = if (isWarning) syno.signalRed else syno.accentBright, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     sensor.name,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = syno.textPrimary,
                     maxLines = 1,
@@ -283,10 +299,13 @@ fun SnmpSensorRow(sensor: SnmpSensor) {
             Text(
                 text = if (sensor.kind == "uptime" && sensor.unit == "h") formatUptimeHours(sensor.value)
                 else formatSensorValue(sensor.value, sensor.unit),
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Monospace,
-                color = if (isWarning) SynologyRose else SynologyEmerald,
+                style = SynoCaption02.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = if (isWarning) syno.signalRed else syno.signalGreen,
+                    fontFeatureSettings = "tnum"
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End
@@ -308,7 +327,7 @@ fun AddSnmpDeviceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = { Text("Thêm thiết bị SNMP từ xa", fontWeight = FontWeight.Bold, color = syno.textPrimary) },
         text = {
             Column(
@@ -321,7 +340,7 @@ fun AddSnmpDeviceDialog(
                     label = { Text("Tên thiết bị") },
                     placeholder = { Text("Router Mikrotik / Switch Cisco") },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -331,7 +350,7 @@ fun AddSnmpDeviceDialog(
                     label = { Text("Địa chỉ IP máy chủ") },
                     placeholder = { Text("192.168.1.1") },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -340,7 +359,7 @@ fun AddSnmpDeviceDialog(
                     onValueChange = { community = it },
                     label = { Text("Community String") },
                     colors = fieldColors,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -349,14 +368,15 @@ fun AddSnmpDeviceDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
                 Text("Lưu thiết bị")
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) {
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text("Hủy")
             }
         }

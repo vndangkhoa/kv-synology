@@ -41,10 +41,10 @@ class MainActivity : ComponentActivity() {
             val currentStrings = if (language == "en") EnStrings else ViStrings
 
             CompositionLocalProvider(LocalAppStrings provides currentStrings) {
-                KVSynologyTheme(themeMode = themeMode) {
-                    ProvideWindowState {
-                        val bubbleX by preferencesDataStore.aiBubbleXFlow.collectAsState(initial = 0f)
-                        val bubbleY by preferencesDataStore.aiBubbleYFlow.collectAsState(initial = 0.72f)
+                ProvideWindowState {
+                    KVSynologyTheme(themeMode = themeMode) {
+                        val bubbleX by preferencesDataStore.aiBubbleXFlow.collectAsState(initial = 1f)
+                        val bubbleY by preferencesDataStore.aiBubbleYFlow.collectAsState(initial = 0.86f)
                         val scope = rememberCoroutineScope()
                         AdaptiveNavigationScaffold(
                             experienceMode = experienceMode,

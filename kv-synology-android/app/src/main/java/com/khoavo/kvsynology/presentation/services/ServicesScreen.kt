@@ -1,6 +1,5 @@
 package com.khoavo.kvsynology.presentation.services
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -9,19 +8,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoavo.kvsynology.domain.model.ServiceItem
+import com.khoavo.kvsynology.presentation.adaptive.LocalBottomChromePadding
 import com.khoavo.kvsynology.presentation.adaptive.LocalWindowState
 import com.khoavo.kvsynology.presentation.common.UiState
 import com.khoavo.kvsynology.presentation.components.*
@@ -36,6 +36,7 @@ fun ServicesScreen(
     val strings = LocalAppStrings.current
     val syno = SynoTheme.colors
     val windowState = LocalWindowState.current
+    val bottomChromePadding = LocalBottomChromePadding.current
     val hPad = windowState.contentHorizontalPaddingDp.dp
 
     val servicesState by viewModel.servicesState.collectAsState()
@@ -60,8 +61,8 @@ fun ServicesScreen(
                     subtitle = "SMB, AFP, NFS, FTP, SSH & cổng lắng nghe",
                     onOpenDrawer = onOpenDrawer,
                     actions = {
-                        IconButton(onClick = { viewModel.loadData() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
+                        IconButton(onClick = { viewModel.loadData() }, modifier = Modifier.size(44.dp)) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = strings.refresh, tint = syno.textPrimary)
                         }
                     }
                 )
@@ -75,7 +76,7 @@ fun ServicesScreen(
                         )
                         is UiState.Empty -> SynoStateEmpty(
                             message = "Không có dịch vụ nào",
-                            icon = Icons.Default.MiscellaneousServices
+                            icon = Icons.Rounded.MiscellaneousServices
                         )
                         is UiState.Success -> {
                             val allServices = state.data
@@ -115,7 +116,7 @@ fun ServicesScreen(
                                 SynoResponsiveContentContainer(modifier = Modifier.weight(1f)) {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = 96.dp),
+                                        contentPadding = PaddingValues(start = hPad, end = hPad, top = 8.dp, bottom = bottomChromePadding + 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         item {
@@ -128,25 +129,26 @@ fun ServicesScreen(
                                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                                         Text(
                                                             "Tổng quan Dịch vụ & Cổng mạng",
-                                                            fontWeight = FontWeight.Bold,
+                                                            fontWeight = FontWeight.SemiBold,
                                                             fontSize = 16.sp,
                                                             color = syno.textPrimary
                                                         )
                                                         Spacer(modifier = Modifier.height(2.dp))
                                                         Text(
                                                             "Quản lý trạng thái và cấu hình cổng lắng nghe",
-                                                            fontSize = 12.sp,
+                                                            fontSize = 13.sp,
                                                             color = syno.textSecondary
                                                         )
                                                     }
                                                     SynoStatusBadge(
                                                         text = "$activeCount ĐANG CHẠY",
-                                                        color = SynologyEmerald
+                                                        color = syno.signalGreen,
+                                                        icon = Icons.Rounded.CheckCircle
                                                     )
                                                 }
 
                                                 Spacer(modifier = Modifier.height(12.dp))
-                                                HorizontalDivider(color = syno.borderSubtle)
+                                                HorizontalDivider(color = syno.separator, thickness = 0.6.dp)
                                                 Spacer(modifier = Modifier.height(12.dp))
 
                                                 Row(
@@ -154,16 +156,25 @@ fun ServicesScreen(
                                                     horizontalArrangement = Arrangement.SpaceAround
                                                 ) {
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text("$activeCount / ${allServices.size}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = SynoBlueBright)
-                                                        Text("Dịch vụ bật", fontSize = 11.sp, color = syno.textSecondary)
+                                                        Text(
+                                                            "$activeCount / ${allServices.size}",
+                                                            style = SynoMetricNumber.copy(fontSize = 20.sp, color = syno.signalBlue)
+                                                        )
+                                                        Text("Dịch vụ bật", fontSize = 12.sp, color = syno.textSecondary)
                                                     }
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text("$totalPortsCount", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = SynologyEmerald)
-                                                        Text("Cổng đang mở", fontSize = 11.sp, color = syno.textSecondary)
+                                                        Text(
+                                                            "$totalPortsCount",
+                                                            style = SynoMetricNumber.copy(fontSize = 20.sp, color = syno.signalGreen)
+                                                        )
+                                                        Text("Cổng đang mở", fontSize = 12.sp, color = syno.textSecondary)
                                                     }
                                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                        Text("TCP / UDP", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = syno.textPrimary)
-                                                        Text("Giao thức", fontSize = 11.sp, color = syno.textSecondary)
+                                                        Text(
+                                                            "TCP / UDP",
+                                                            style = SynoMetricNumber.copy(fontSize = 18.sp, color = syno.textPrimary)
+                                                        )
+                                                        Text("Giao thức", fontSize = 12.sp, color = syno.textSecondary)
                                                     }
                                                 }
                                             }
@@ -192,7 +203,7 @@ fun ServicesScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(16.dp)
+                    .padding(start = 16.dp, end = 16.dp, bottom = bottomChromePadding + 8.dp)
             )
         }
     }
@@ -218,16 +229,16 @@ fun UnifiedServiceCard(
 ) {
     val syno = SynoTheme.colors
     val icon = when (service.id) {
-        "smb" -> Icons.Default.FolderShared
-        "afp" -> Icons.Default.Devices
-        "nfs" -> Icons.Default.Dns
-        "ftp" -> Icons.Default.CloudUpload
-        "ssh" -> Icons.Default.Terminal
-        "rsync" -> Icons.Default.Sync
-        "webdav" -> Icons.Default.Cloud
-        "nginx" -> Icons.Default.Language
-        "snmp" -> Icons.Default.Router
-        else -> Icons.Default.MiscellaneousServices
+        "smb" -> Icons.Rounded.FolderShared
+        "afp" -> Icons.Rounded.Devices
+        "nfs" -> Icons.Rounded.Dns
+        "ftp" -> Icons.Rounded.CloudUpload
+        "ssh" -> Icons.Rounded.Terminal
+        "rsync" -> Icons.Rounded.Sync
+        "webdav" -> Icons.Rounded.Cloud
+        "nginx" -> Icons.Rounded.Language
+        "snmp" -> Icons.Rounded.Router
+        else -> Icons.Rounded.MiscellaneousServices
     }
 
     SynoCard(contentPadding = PaddingValues(14.dp)) {
@@ -240,22 +251,13 @@ fun UnifiedServiceCard(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (service.enabled) syno.accentDim else syno.cardInner
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (service.enabled) syno.accentBright else syno.textSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                SynoIconBadgeTile(
+                    icon = icon,
+                    tint = if (service.enabled) syno.accentBright else syno.textSecondary,
+                    size = 38.dp,
+                    cornerRadius = 10.dp,
+                    iconSize = 20.dp
+                )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
@@ -263,8 +265,8 @@ fun UnifiedServiceCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             service.displayName,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp,
                             color = syno.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -273,13 +275,13 @@ fun UnifiedServiceCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         SynoStatusBadge(
                             text = if (service.enabled) "BẬT" else "TẮT",
-                            color = if (service.enabled) SynologyEmerald else SynologyRose
+                            color = if (service.enabled) syno.signalGreen else syno.signalRed
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         service.description,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
                         color = syno.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -313,29 +315,31 @@ fun UnifiedServiceCard(
             ) {
                 if (service.port != null) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = syno.cardInner
                     ) {
                         Text(
                             text = "TCP / ${service.port}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
                             color = syno.accentBright,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
-                SynoStatusBadge(text = service.category.uppercase(), color = SynoBlueBright)
+                SynoStatusBadge(text = service.category.uppercase(), color = syno.signalTeal)
             }
 
             if (service.port != null && (service.id == "ssh" || service.id == "ftp" || service.id == "webdav" || service.id == "rsync")) {
                 TextButton(
                     onClick = onEditPort,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(14.dp), tint = syno.accentBright)
+                    Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(15.dp), tint = syno.accentBright)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Đổi cổng", fontSize = 12.sp, color = syno.accentBright)
+                    Text("Đổi cổng", fontSize = 13.sp, color = syno.accentBright)
                 }
             }
         }
@@ -354,14 +358,14 @@ fun EditServicePortDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = syno.chromeSurface,
+        containerColor = syno.chromeElevated,
         title = { Text("Chỉnh sửa Cổng Dịch vụ", fontWeight = FontWeight.Bold, color = syno.textPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Dịch vụ: ${service.displayName}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = syno.textPrimary)
                 Text(
                     "Nhập số cổng lắng nghe mới cho dịch vụ này (1 - 65535). Đảm bảo không trùng với các cổng dịch vụ hệ thống khác.",
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     color = syno.textSecondary
                 )
 
@@ -374,7 +378,7 @@ fun EditServicePortDialog(
                     label = { Text("Cổng (Port)") },
                     placeholder = { Text("22") },
                     colors = synoOutlinedTextFieldColors(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     isError = errorMessage != null,
@@ -382,7 +386,7 @@ fun EditServicePortDialog(
                 )
 
                 errorMessage?.let {
-                    Text(it, color = SynologyRose, fontSize = 12.sp)
+                    Text(it, color = syno.signalRed, fontSize = 12.sp)
                 }
             }
         },
@@ -396,14 +400,15 @@ fun EditServicePortDialog(
                         onConfirm(portNum)
                     }
                 },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SynologyBlue, contentColor = Color.White)
+                shape = CircleShape,
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = syno.accent, contentColor = Color.White)
             ) {
                 Text("Lưu cổng mới")
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(24.dp)) {
+            OutlinedButton(onClick = onDismiss, shape = CircleShape, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text("Hủy")
             }
         }
