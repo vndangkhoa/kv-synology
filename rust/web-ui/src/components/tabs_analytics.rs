@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::api;
 use crate::i18n::{format_bytes, format_speed, tr};
-use crate::icons::{DataFlowGraph, RadialGauge};
+use crate::icons::{DataFlowGraph, ICON_ALERT, ICON_COPY, ICON_REFRESH, RadialGauge, UiIcon};
 use crate::mock_data::{self, MCP_TOOLS_CATALOG};
 use crate::models::{GeoIpDetail, SnmpDevice, SnmpInterfaceItem};
 use crate::state::{AppState, copy_to_clipboard, trigger_html_download};
@@ -39,26 +39,26 @@ pub fn NetworkTrafficTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {move || {
                     let s = summary.get();
                     view! {
                         <>
-                            <div class="ax-card p-3.5 sm:p-4">
-                                <div class="text-[11px] sm:text-xs text-slate-500">"Active Sockets"</div>
-                                <div class="text-xl sm:text-2xl font-bold mt-1 ax-tabular">{s.total_connections}</div>
+                            <div class="hig-card p-4">
+                                <div class="text-xs hig-label-secondary">"Active Sockets"</div>
+                                <div class="text-2xl font-bold mt-1.5 hig-tabular">{s.total_connections}</div>
                             </div>
-                            <div class="ax-card p-3.5 sm:p-4">
-                                <div class="text-[11px] sm:text-xs text-slate-500">"Outbound Speed"</div>
-                                <div class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 ax-tabular">{format_speed(s.current_outbound_speed)}</div>
+                            <div class="hig-card p-4">
+                                <div class="text-xs hig-label-secondary">"Outbound Speed"</div>
+                                <div class="text-2xl font-bold text-[var(--hig-green)] mt-1.5 hig-tabular">{format_speed(s.current_outbound_speed)}</div>
                             </div>
-                            <div class="ax-card p-3.5 sm:p-4">
-                                <div class="text-[11px] sm:text-xs text-slate-500">"Inbound Speed"</div>
-                                <div class="text-xl sm:text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1 ax-tabular">{format_speed(s.current_inbound_speed)}</div>
+                            <div class="hig-card p-4">
+                                <div class="text-xs hig-label-secondary">"Inbound Speed"</div>
+                                <div class="text-2xl font-bold hig-accent-text mt-1.5 hig-tabular">{format_speed(s.current_inbound_speed)}</div>
                             </div>
-                            <div class="ax-card p-3.5 sm:p-4">
-                                <div class="text-[11px] sm:text-xs text-slate-500">"Suspicious Alerts"</div>
-                                <div class="text-xl sm:text-2xl font-bold text-rose-600 mt-1 ax-tabular">{s.suspicious_count}</div>
+                            <div class="hig-card p-4">
+                                <div class="text-xs hig-label-secondary">"Suspicious Alerts"</div>
+                                <div class="text-2xl font-bold text-[var(--hig-red)] mt-1.5 hig-tabular">{s.suspicious_count}</div>
                             </div>
                         </>
                     }
@@ -69,26 +69,27 @@ pub fn NetworkTrafficTab() -> impl IntoView {
                 <div class="lg:col-span-2">
                     {move || view! { <DataFlowGraph connections=connections.get() /> }}
                 </div>
-                <div class="ax-card p-4 space-y-2.5">
+                <div class="hig-card p-4 sm:p-5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold">"Top Countries (GeoIP)"</h3>
+                        <h3 class="text-[15px] font-bold tracking-tight">"Top Countries (GeoIP)"</h3>
                         <button
                             type="button"
                             on:click=move |_| refresh_traffic()
-                            class="px-2.5 py-1 ax-btn-secondary text-xs font-semibold cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 hig-btn-secondary text-xs cursor-pointer"
                         >
-                            {move || if busy.get() { "..." } else { "Refresh" }}
+                            <UiIcon d=ICON_REFRESH class="w-3.5 h-3.5" />
+                            <span>{move || if busy.get() { "..." } else { "Refresh" }}</span>
                         </button>
                     </div>
                     {move || summary.get().top_countries.into_iter().take(6).map(|c| {
                         view! {
-                            <div class="space-y-1 text-xs">
+                            <div class="space-y-1.5 text-xs">
                                 <div class="flex justify-between">
                                     <span class="font-semibold">{format!("{} {}", c.flag_emoji, c.country_name)}</span>
-                                    <span class="text-slate-500 ax-tabular">{format!("{}% • {}", c.percent_outbound, format_bytes(c.outbound_bytes))}</span>
+                                    <span class="hig-label-secondary hig-tabular">{format!("{}% · {}", c.percent_outbound, format_bytes(c.outbound_bytes))}</span>
                                 </div>
-                                <div class="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
-                                    <div class="h-full bg-sky-600 rounded-full" style=format!("width: {}%", c.percent_outbound.min(100)) />
+                                <div class="h-1.5 rounded-full bg-[var(--hig-fill-secondary)] overflow-hidden">
+                                    <div class="h-full bg-[var(--hig-accent)] rounded-full" style=format!("width: {}%", c.percent_outbound.min(100)) />
                                 </div>
                             </div>
                         }
@@ -96,29 +97,69 @@ pub fn NetworkTrafficTab() -> impl IntoView {
                 </div>
             </div>
 
-            <div class="ax-card p-4 space-y-3">
+            <div class="hig-card p-4 sm:p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h3 class="text-sm font-bold">"Live Connections (/api/traffic/connections)"</h3>
+                    <h3 class="text-[15px] font-bold tracking-tight">"Live Connections"</h3>
                     <input
                         type="text"
                         prop:value=move || search.get()
                         on:input=move |ev| search.set(event_target_value(&ev))
                         placeholder="Filter IP, process, country..."
-                        class="px-3 py-1.5 ax-input text-xs w-full sm:w-64"
+                        class="px-3.5 py-2 hig-input text-xs w-full sm:w-64"
                     />
                 </div>
-                <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-                    <table class="w-full min-w-[580px] text-left text-xs">
-                        <thead class="text-slate-500 border-b border-slate-200/70 dark:border-slate-800">
+
+                // Mobile Grouped List (<sm)
+                <div class="sm:hidden hig-grouped-list">
+                    {move || {
+                        let q = search.get().to_lowercase();
+                        connections.get().into_iter().filter(|c| {
+                            q.is_empty()
+                                || c.remote_ip.to_lowercase().contains(&q)
+                                || c.process_name.to_lowercase().contains(&q)
+                                || c.country_name.to_lowercase().contains(&q)
+                        }).take(40).map(|c| {
+                            let ip = c.remote_ip.clone();
+                            view! {
+                                <div class="hig-grouped-row p-3.5 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-mono text-xs font-bold truncate hig-tabular">{format!("{}:{}", c.remote_ip, c.remote_port)}</div>
+                                        <div class="text-xs hig-label-secondary truncate">{format!("{} {} · {}", c.flag_emoji, c.country_name, c.process_name)}</div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        on:click=move |_| {
+                                            let target = ip.clone();
+                                            leptos::task::spawn_local(async move {
+                                                match api::fetch_geoip(&target).await {
+                                                    Ok(d) => selected_geo.set(Some(d)),
+                                                    Err(e) => state.show_toast(e, false),
+                                                }
+                                            });
+                                        }
+                                        class="px-3 py-1.5 rounded-full bg-[var(--hig-accent-tint)] hig-accent-text text-xs font-semibold shrink-0 cursor-pointer"
+                                    >
+                                        "Inspect"
+                                    </button>
+                                </div>
+                            }
+                        }).collect_view()
+                    }}
+                </div>
+
+                // Desktop/Tablet Table (sm+)
+                <div class="hidden sm:block overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="hig-label-secondary border-b hig-separator-border">
                             <tr>
-                                <th class="py-2 pr-3">"Remote IP"</th>
-                                <th class="py-2 pr-3">"Country / ISP"</th>
-                                <th class="py-2 pr-3">"Process"</th>
-                                <th class="py-2 pr-3">"State"</th>
-                                <th class="py-2">"GeoIP"</th>
+                                <th class="py-2.5 pr-3 font-semibold">"Remote IP"</th>
+                                <th class="py-2.5 pr-3 font-semibold">"Country / ISP"</th>
+                                <th class="py-2.5 pr-3 font-semibold">"Process"</th>
+                                <th class="py-2.5 pr-3 font-semibold">"State"</th>
+                                <th class="py-2.5 font-semibold">"GeoIP"</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-200/50 dark:divide-slate-800">
+                        <tbody class="divide-y hig-separator-border">
                             {move || {
                                 let q = search.get().to_lowercase();
                                 connections.get().into_iter().filter(|c| {
@@ -129,12 +170,12 @@ pub fn NetworkTrafficTab() -> impl IntoView {
                                 }).take(40).map(|c| {
                                     let ip = c.remote_ip.clone();
                                     view! {
-                                        <tr>
-                                            <td class="py-2 pr-3 font-mono font-semibold whitespace-nowrap ax-tabular">{format!("{}:{}", c.remote_ip, c.remote_port)}</td>
-                                            <td class="py-2 pr-3 whitespace-nowrap">{format!("{} {} ({})", c.flag_emoji, c.country_name, c.isp)}</td>
-                                            <td class="py-2 pr-3 font-medium whitespace-nowrap">{c.process_name}</td>
-                                            <td class="py-2 pr-3 whitespace-nowrap">{c.state}</td>
-                                            <td class="py-2 whitespace-nowrap">
+                                        <tr class="hover:bg-[var(--hig-fill-tertiary)]">
+                                            <td class="py-2.5 pr-3 font-mono font-semibold whitespace-nowrap hig-tabular">{format!("{}:{}", c.remote_ip, c.remote_port)}</td>
+                                            <td class="py-2.5 pr-3 whitespace-nowrap">{format!("{} {} ({})", c.flag_emoji, c.country_name, c.isp)}</td>
+                                            <td class="py-2.5 pr-3 font-medium whitespace-nowrap">{c.process_name}</td>
+                                            <td class="py-2.5 pr-3 whitespace-nowrap hig-label-secondary">{c.state}</td>
+                                            <td class="py-2.5 whitespace-nowrap">
                                                 <button
                                                     type="button"
                                                     on:click=move |_| {
@@ -146,7 +187,7 @@ pub fn NetworkTrafficTab() -> impl IntoView {
                                                             }
                                                         });
                                                     }
-                                                    class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 font-semibold cursor-pointer"
+                                                    class="px-3 py-1 rounded-full bg-[var(--hig-accent-tint)] hig-accent-text font-semibold cursor-pointer"
                                                 >
                                                     "Inspect IP"
                                                 </button>
@@ -164,16 +205,16 @@ pub fn NetworkTrafficTab() -> impl IntoView {
                 {move || {
                     let g = selected_geo.get().unwrap_or_default();
                     view! {
-                        <div class="ax-card p-4 border-sky-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="hig-card-elevated p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div>
-                                <div class="font-bold">
+                                <div class="font-bold text-sm">
                                     {format!("{} {} — {}", g.flag_emoji.unwrap_or_default(), g.ip, g.country_name.unwrap_or_default())}
                                 </div>
-                                <div class="text-slate-500 dark:text-slate-400">
-                                    {format!("ISP: {} • Reverse DNS: {}", g.isp.unwrap_or_default(), g.reverse_dns.unwrap_or_default())}
+                                <div class="hig-label-secondary mt-0.5">
+                                    {format!("ISP: {} · Reverse DNS: {}", g.isp.unwrap_or_default(), g.reverse_dns.unwrap_or_default())}
                                 </div>
                             </div>
-                            <button type="button" on:click=move |_| selected_geo.set(None) class="px-3 py-1.5 ax-btn-secondary cursor-pointer">"Close"</button>
+                            <button type="button" on:click=move |_| selected_geo.set(None) class="px-3.5 py-1.5 hig-btn-secondary cursor-pointer self-start sm:self-auto">"Close"</button>
                         </div>
                     }
                 }}
@@ -217,10 +258,10 @@ pub fn SnmpTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 flex flex-wrap gap-2 text-xs">
-                <input type="text" prop:value=move || new_name.get() on:input=move |ev| new_name.set(event_target_value(&ev)) placeholder="Device Label" class="px-3 py-2 ax-input flex-1 sm:flex-none" />
-                <input type="text" prop:value=move || new_host.get() on:input=move |ev| new_host.set(event_target_value(&ev)) placeholder="IP / Hostname" class="px-3 py-2 ax-input flex-1 sm:flex-none" />
-                <input type="text" prop:value=move || new_comm.get() on:input=move |ev| new_comm.set(event_target_value(&ev)) placeholder="public" class="px-3 py-2 ax-input w-28" />
+            <div class="hig-card p-4 flex flex-wrap gap-2 text-xs">
+                <input type="text" prop:value=move || new_name.get() on:input=move |ev| new_name.set(event_target_value(&ev)) placeholder="Device Label" class="px-3.5 py-2 hig-input flex-1 sm:flex-none" />
+                <input type="text" prop:value=move || new_host.get() on:input=move |ev| new_host.set(event_target_value(&ev)) placeholder="IP / Hostname" class="px-3.5 py-2 hig-input flex-1 sm:flex-none" />
+                <input type="text" prop:value=move || new_comm.get() on:input=move |ev| new_comm.set(event_target_value(&ev)) placeholder="public" class="px-3.5 py-2 hig-input w-28" />
                 <button
                     type="button"
                     on:click=move |_| {
@@ -244,13 +285,13 @@ pub fn SnmpTab() -> impl IntoView {
                         new_name.set(String::new());
                         new_host.set(String::new());
                     }
-                    class="px-4 py-2 ax-btn-primary font-semibold cursor-pointer"
+                    class="px-4 py-2 hig-btn-primary cursor-pointer"
                 >
-                    "+ Add SNMP Target"
+                    "+ Add Target"
                 </button>
             </div>
 
-            <div class="ax-fold-split">
+            <div class="hig-fold-split">
                 {move || devices.get().into_iter().map(|d| {
                     let id = d.id.clone();
                     let h1 = d.host.clone();
@@ -259,27 +300,27 @@ pub fn SnmpTab() -> impl IntoView {
                     let c2 = d.community.clone();
                     let port = d.port;
                     view! {
-                        <div class="ax-card p-4 space-y-2.5 text-xs">
+                        <div class="hig-card p-4 space-y-2.5 text-xs">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0">
                                     <div class="text-sm font-bold truncate">{d.name}</div>
-                                    <div class="text-slate-500 font-mono">{format!("{}:{} • {} ({})", d.host, d.port, d.version, d.community)}</div>
+                                    <div class="hig-label-secondary font-mono truncate">{format!("{}:{} · {} ({})", d.host, d.port, d.version, d.community)}</div>
                                 </div>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 font-bold shrink-0">{d.status}</span>
+                                <span class="hig-badge hig-badge-green shrink-0">{d.status}</span>
                             </div>
-                            <div class="text-slate-500 dark:text-slate-400 ax-tabular">
+                            <div class="hig-label-secondary hig-tabular">
                                 {format!(
-                                    "CPU: {} • RAM: {} • Ping: {}",
+                                    "CPU: {} · RAM: {} · Ping: {}",
                                     d.cpu_pct.map(|x| format!("{x:.0}%")).unwrap_or_else(|| "—".to_string()),
                                     d.ram_pct.map(|x| format!("{x:.0}%")).unwrap_or_else(|| "—".to_string()),
                                     d.ping_ms.map(|p| format!("{p}ms")).unwrap_or_else(|| "—".to_string()),
                                 )}
                             </div>
-                            <div class="flex gap-2">
+                            <div class="pt-2 border-t hig-separator-border flex gap-2">
                                 <button
                                     type="button"
                                     on:click=move |_| poll_device(id.clone(), h1.clone(), port, c1.clone())
-                                    class="px-3 py-1.5 ax-btn-primary font-semibold cursor-pointer"
+                                    class="px-3.5 py-1.5 hig-btn-primary cursor-pointer"
                                 >
                                     "Poll Sensors"
                                 </button>
@@ -295,7 +336,7 @@ pub fn SnmpTab() -> impl IntoView {
                                             }
                                         });
                                     }
-                                    class="px-3 py-1.5 ax-btn-secondary font-semibold cursor-pointer"
+                                    class="px-3.5 py-1.5 hig-btn-secondary cursor-pointer"
                                 >
                                     "Discover IFs"
                                 </button>
@@ -306,16 +347,16 @@ pub fn SnmpTab() -> impl IntoView {
             </div>
 
             <Show when=move || !interfaces.get().is_empty()>
-                <div class="ax-card p-4 text-xs space-y-2">
-                    <h4 class="font-bold">"Discovered Interfaces"</h4>
+                <div class="hig-card p-4 text-xs space-y-2">
+                    <h4 class="font-bold text-sm">"Discovered Interfaces"</h4>
                     {move || interfaces.get().into_iter().map(|i| view! {
-                        <div class="font-mono text-slate-500 dark:text-slate-400">{format!("#{} {} — {}", i.if_index, i.name, i.descr)}</div>
+                        <div class="font-mono hig-label-secondary">{format!("#{} {} — {}", i.if_index, i.name, i.descr)}</div>
                     }).collect_view()}
                 </div>
             </Show>
 
             <Show when=move || last_query_json.get().is_some()>
-                <pre class="p-4 rounded-xl bg-slate-950 text-sky-300 text-xs font-mono overflow-x-auto">
+                <pre class="p-4 hig-terminal text-sky-300 text-xs font-mono overflow-x-auto">
                     {move || last_query_json.get().unwrap_or_default()}
                 </pre>
             </Show>
@@ -349,54 +390,57 @@ pub fn PermissionInspectorTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 space-y-2.5">
-                <h3 class="text-sm font-bold">
+            <div class="hig-card p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-[15px] font-bold tracking-tight">
                     {move || tr(state.language.get(), "Kiểm toán & Cảnh báo Phân quyền ACL", "ACL Security Audit Findings")}
                 </h3>
                 {move || audits.get().into_iter().map(|a| {
                     let cls = if a.severity == "high" {
-                        "p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200"
+                        "p-3.5 rounded-2xl bg-[var(--hig-red-tint)] text-xs text-[var(--hig-red)] flex items-start gap-2.5"
                     } else {
-                        "p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200"
+                        "p-3.5 rounded-2xl bg-[var(--hig-orange-tint)] text-xs text-[var(--hig-orange)] flex items-start gap-2.5"
                     };
                     let msg = if state.language.get() == crate::models::Language::Vi { a.message_vi } else { a.message_en };
                     view! {
                         <div class=cls>
-                            <span class="font-bold font-mono">{format!("[{} • {}] ", a.folder, a.principal)}</span>
-                            <span>{msg}</span>
+                            <UiIcon d=ICON_ALERT class="w-4 h-4 shrink-0 mt-0.5" />
+                            <div>
+                                <span class="font-bold font-mono">{format!("[{} · {}] ", a.folder, a.principal)}</span>
+                                <span class="hig-label-primary">{msg}</span>
+                            </div>
                         </div>
                     }
                 }).collect_view()}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="ax-card p-4 space-y-3 text-xs">
-                    <h3 class="text-sm font-bold">"Effective Permission Tester"</h3>
-                    <select prop:value=move || selected_user.get() on:change=move |ev| selected_user.set(event_target_value(&ev)) class="w-full px-3 py-2 ax-input">
+                <div class="hig-card p-4 sm:p-5 space-y-3 text-xs">
+                    <h3 class="text-[15px] font-bold tracking-tight">"Effective Permission Tester"</h3>
+                    <select prop:value=move || selected_user.get() on:change=move |ev| selected_user.set(event_target_value(&ev)) class="w-full px-3.5 py-2 hig-input">
                         <option value="administrators">"administrators (Group)"</option>
                         <option value="khoa">"khoa (User)"</option>
                         <option value="backup_svc">"backup_svc (User)"</option>
                         <option value="guest">"guest (User)"</option>
                     </select>
-                    <select prop:value=move || selected_folder.get() on:change=move |ev| selected_folder.set(event_target_value(&ev)) class="w-full px-3 py-2 ax-input">
+                    <select prop:value=move || selected_folder.get() on:change=move |ev| selected_folder.set(event_target_value(&ev)) class="w-full px-3.5 py-2 hig-input">
                         <option value="/docker">"/docker"</option>
                         <option value="/Backups">"/Backups"</option>
                         <option value="/Media">"/Media"</option>
                     </select>
-                    <div class="p-3 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 font-bold">
+                    <div class="p-3.5 rounded-2xl bg-[var(--hig-accent-tint)] hig-accent-text font-bold">
                         {move || format!("Effective Access: {}", effective_result())}
                     </div>
                 </div>
 
-                <div class="lg:col-span-2 ax-card p-4 space-y-3">
-                    <h3 class="text-sm font-bold">"Shared Folder ACL Matrix"</h3>
+                <div class="lg:col-span-2 hig-card p-4 sm:p-5 space-y-3">
+                    <h3 class="text-[15px] font-bold tracking-tight">"Shared Folder ACL Matrix"</h3>
                     {move || folders.get().into_iter().map(|f| {
                         view! {
-                            <div class="ax-tile p-3 space-y-2 text-xs">
+                            <div class="hig-tile p-3.5 space-y-2 text-xs">
                                 <div class="font-bold font-mono">{format!("{} (Owner: {})", f.path, f.owner)}</div>
                                 <div class="flex flex-wrap gap-1.5">
                                     {f.entries.into_iter().map(|e| view! {
-                                        <span class="px-2.5 py-1 ax-btn-secondary font-medium">
+                                        <span class="px-2.5 py-1 hig-btn-secondary font-medium">
                                             {format!("{}: {}", e.principal, e.level)}
                                         </span>
                                     }).collect_view()}
@@ -447,17 +491,17 @@ pub fn ReportsTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 flex flex-wrap items-center justify-between gap-2.5">
-                <div class="flex gap-2 text-xs">
+            <div class="hig-card p-4 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="hig-segmented text-xs">
                     {["weekly", "monthly"].into_iter().map(|p| {
                         let cls = move || if period.get() == p {
-                            "px-3.5 py-2 ax-btn-primary font-semibold cursor-pointer"
+                            "px-3.5 py-2 hig-segmented-active cursor-pointer"
                         } else {
-                            "px-3.5 py-2 ax-btn-secondary font-semibold cursor-pointer"
+                            "px-3.5 py-2 hig-segmented-item cursor-pointer"
                         };
                         view! {
                             <button type="button" class=cls on:click=move |_| { period.set(p.to_string()); run_report(); }>
-                                {if p == "weekly" { "Weekly Report" } else { "Monthly Report" }}
+                                {if p == "weekly" { "Weekly" } else { "Monthly" }}
                             </button>
                         }
                     }).collect_view()}
@@ -466,7 +510,7 @@ pub fn ReportsTab() -> impl IntoView {
                     <button
                         type="button"
                         on:click=move |_| run_report()
-                        class="px-3.5 py-2 ax-btn-secondary font-semibold cursor-pointer"
+                        class="px-3.5 py-2 hig-btn-secondary cursor-pointer"
                     >
                         {move || if busy.get() { "Generating..." } else { "Regenerate" }}
                     </button>
@@ -485,7 +529,7 @@ pub fn ReportsTab() -> impl IntoView {
                                 });
                             }
                         }
-                        class="px-3.5 py-2 ax-btn-primary font-semibold cursor-pointer"
+                        class="px-3.5 py-2 hig-btn-primary cursor-pointer"
                     >
                         "Export HTML"
                     </button>
@@ -506,13 +550,13 @@ pub fn ReportsTab() -> impl IntoView {
 
                     view! {
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div class="ax-card p-6 flex flex-col items-center justify-center">
-                                <RadialGauge percent=score label=format!("Grade {grade} • {status_text}") stroke_color="#0D8626" />
-                                <div class="mt-2 text-xs text-slate-500 ax-tabular">{range_txt}</div>
+                            <div class="hig-card p-6 flex flex-col items-center justify-center">
+                                <RadialGauge percent=score label=format!("Grade {grade} · {status_text}") stroke_color="var(--hig-green)" />
+                                <div class="mt-2 text-xs hig-label-secondary hig-tabular">{range_txt}</div>
                             </div>
-                            <div class="lg:col-span-2 ax-card p-5 space-y-2">
-                                <h3 class="text-sm font-bold">"Executive Highlights (/api/reports/summary)"</h3>
-                                <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-5">
+                            <div class="lg:col-span-2 hig-card p-5 space-y-2.5">
+                                <h3 class="text-[15px] font-bold tracking-tight">"Executive Highlights"</h3>
+                                <ul class="space-y-1.5 text-xs hig-label-secondary list-disc pl-5">
                                     {highlights.into_iter().map(|h| view! { <li>{h}</li> }).collect_view()}
                                 </ul>
                             </div>
@@ -545,11 +589,11 @@ pub fn McpDocsTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 sm:p-5 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="hig-card p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
-                        <h3 class="text-sm font-bold">"Pure-Rust MCP Server (kv-synology-mcp • 43 Tools)"</h3>
-                        <p class="text-xs text-slate-500">"Built with rmcp 3.11 + russh over stdio JSON-RPC for Claude Desktop, Cursor & Antigravity"</p>
+                        <h3 class="text-[15px] font-bold tracking-tight">"Pure-Rust MCP Server (kv-synology-mcp · 43 Tools)"</h3>
+                        <p class="text-xs hig-label-secondary mt-0.5">"Built with rmcp + russh over stdio JSON-RPC for Claude Desktop, Cursor & Antigravity"</p>
                     </div>
                     <button
                         type="button"
@@ -557,23 +601,24 @@ pub fn McpDocsTab() -> impl IntoView {
                             copy_to_clipboard(mcp_cfg);
                             state.show_toast("Copied MCP JSON configuration", true);
                         }
-                        class="px-3.5 py-2 ax-btn-primary text-xs font-semibold cursor-pointer self-start sm:self-auto"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 hig-btn-primary text-xs cursor-pointer self-start sm:self-auto"
                     >
-                        "Copy MCP JSON"
+                        <UiIcon d=ICON_COPY class="w-3.5 h-3.5" />
+                        <span>"Copy MCP JSON"</span>
                     </button>
                 </div>
-                <pre class="p-3.5 rounded-xl bg-slate-950 text-sky-300 text-xs font-mono overflow-x-auto">{mcp_cfg}</pre>
+                <pre class="p-4 hig-terminal text-sky-300 text-xs font-mono overflow-x-auto">{mcp_cfg}</pre>
             </div>
 
-            <div class="ax-card p-4 sm:p-5 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h3 class="text-sm font-bold">"43 Exposed DSM & SSH Tools"</h3>
+            <div class="hig-card p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <h3 class="text-[15px] font-bold tracking-tight">"43 Exposed DSM & SSH Tools"</h3>
                     <input
                         type="text"
                         prop:value=move || search.get()
                         on:input=move |ev| search.set(event_target_value(&ev))
                         placeholder="Search MCP tools..."
-                        class="px-3 py-1.5 ax-input text-xs w-full sm:w-64"
+                        class="px-3.5 py-2 hig-input text-xs w-full sm:w-64"
                     />
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 text-xs">
@@ -585,12 +630,12 @@ pub fn McpDocsTab() -> impl IntoView {
                         }).map(|t| {
                             let desc = if lang == crate::models::Language::Vi { t.summary_vi } else { t.summary_en };
                             view! {
-                                <div class="ax-tile p-3">
-                                    <div class="flex items-center justify-between gap-1 mb-1">
-                                        <span class="font-mono font-bold text-sky-600 dark:text-sky-400 truncate">{t.name}</span>
-                                        <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-[10px] shrink-0">{t.category}</span>
+                                <div class="hig-tile p-3.5">
+                                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                                        <span class="font-mono font-bold hig-accent-text truncate">{t.name}</span>
+                                        <span class="hig-badge hig-badge-neutral shrink-0">{t.category}</span>
                                     </div>
-                                    <div class="text-slate-500 dark:text-slate-400">{desc}</div>
+                                    <div class="hig-label-secondary">{desc}</div>
                                 </div>
                             }
                         }).collect_view()

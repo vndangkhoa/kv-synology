@@ -2,14 +2,14 @@
 
 <div align="center">
 
-**A blazing-fast, 100% Pure Rust, zero-telemetry Synology DSM management dashboard with the Astryx Adaptive UI (Phone, Foldable, Tablet & Desktop) and a 43-tool Model Context Protocol (MCP) Server.**
+**A blazing-fast, 100% Pure Rust, zero-telemetry Synology DSM management dashboard with an Apple HIG & Liquid Glass Adaptive UI (Phone, Foldable, Tablet, Desktop & PWA) and a 43-tool Model Context Protocol (MCP) Server.**
 
 [![GitHub Stars](https://img.shields.io/github/stars/vndangkhoa/kv-synology?style=flat-square&logo=github&color=gold)](https://github.com/vndangkhoa/kv-synology/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/vndangkhoa/kv-synology?style=flat-square&logo=github&color=blue)](https://github.com/vndangkhoa/kv-synology/network/members)
 [![Rust](https://img.shields.io/badge/Rust-2024%20Edition-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Leptos WASM](https://img.shields.io/badge/Leptos-CSR%20WASM-ef3939?style=flat-square&logo=rust)](https://leptos.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4.3.5-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![Astryx UI](https://img.shields.io/badge/Astryx-Adaptive%204%20Form%20Factors-0064E0?style=flat-square)](https://git.khoavo.myds.me/vndangkhoa/astryx)
+[![Apple HIG UI](https://img.shields.io/badge/Apple_HIG-Liquid_Glass_4_Form_Factors-0066CC?style=flat-square)](https://git.khoavo.myds.me/vndangkhoa/apple-design-skill)
 [![Docker Image](https://img.shields.io/badge/Docker-181%20MB%20amd64-2496ED?style=flat-square&logo=docker)](https://hub.docker.com/r/vndangkhoa/kv-synology)
 [![MCP Server](https://img.shields.io/badge/MCP%20Server-43%20Rust%20Tools-8A2BE2?style=flat-square&logo=anthropic)](rust/mcp/README.md)
 [![Android APK](https://img.shields.io/badge/Android-Phone%20%2F%20Foldable%20%2F%20Tablet-3DDC84?style=flat-square&logo=android)](https://syno.vndns.net/package/kvsynology)
@@ -24,7 +24,7 @@
 
 ## ⚡ Why KV-Synology?
 
-Traditional Synology DSM web interfaces are feature-rich but can be heavy, sluggish on older hardware, or difficult to operate on mobile and foldable screens. **KV-Synology 1.6.0** runs on a **100% Pure Rust** stack (**Axum** backend + statically embedded **Leptos CSR WASM** frontend styled with the **Astryx Design System**), shipping as a `~181 MB` Node-free container with zero intermediary cloud servers.
+Traditional Synology DSM web interfaces are feature-rich but can be heavy, sluggish on older hardware, or difficult to operate on mobile and foldable screens. **KV-Synology 1.7.2** runs on a **100% Pure Rust** stack (**Axum** backend + statically embedded **Leptos CSR WASM** frontend designed with **Apple HIG & Liquid Glass**), shipping as a lightweight Node-free container or native DSM 7 SPK with zero intermediary cloud servers.
 
 Furthermore, KV-Synology includes a native **Pure Rust Model Context Protocol (MCP) Server (`kv-synology-mcp`)** exposing **43 DSM & SSH tools** so Cursor, Claude Desktop, and autonomous agents can inspect and manage your NAS directly.
 
@@ -33,7 +33,7 @@ Furthermore, KV-Synology includes a native **Pure Rust Model Context Protocol (M
 | Feature | 🎛️ KV-Synology | 🌐 Official Synology DSM | 🐳 Portainer / CasaOS | 🏠 Home Assistant DSM |
 | :--- | :---: | :---: | :---: | :---: |
 | **Tech Stack** | **Pure Rust (Axum + Leptos WASM)** | ExtJS / Web Components | Vue / React | Python Backend |
-| **Adaptive 4-Device UI** | ✅ **Astryx (Phone / Fold / Tablet / Desktop)** | ⚠️ Heavy Desktop UI | ⚠️ Limited Mobile | 🟡 Companion Cards |
+| **Adaptive 4-Device UI** | ✅ **Apple HIG + Liquid Glass (Phone / Fold / Tablet / Desktop & PWA)** | ⚠️ Heavy Desktop UI | ⚠️ Limited Mobile | 🟡 Companion Cards |
 | **Direct Browser-to-NAS Proxy** | ✅ **Zero intermediary (`/api/dsm/{*path}`)** | ❌ Direct Port Binding | ❌ Server Agent Needed | ❌ HA Server Proxy |
 | **QuickConnect Auto-Resolver** | ✅ **LAN + WAN + Relay** | ✅ Native DSM | ❌ Manual IP only | ❌ Manual IP only |
 | **AI Agent MCP Integration** | ✅ **43 Native Rust Tools** | ❌ None | ❌ None | ⚠️ Basic Entity Controls |
@@ -47,7 +47,7 @@ Furthermore, KV-Synology includes a native **Pure Rust Model Context Protocol (M
 
 ## ✨ Key Features
 
-- 📱 **Astryx Adaptive UI (Phone / Foldable / Tablet / Desktop)**: Tailored layouts for Phone (`<640px` 5-item BottomNav & 16px touch inputs), Foldable (`640px–1023px` `72px` NavigationRail + dual-pane `.ax-fold-split` across `@media (horizontal-viewport-segments: 2)`), Tablet & Desktop (`>=1024px` collapsible `256px` SideNav across 5 sections), with **Light** (`#F1F4F7`), **OLED Dark** (`#111112`), and **Gemini** (`#131314`) themes.
+- 📱 **Apple HIG & Liquid Glass Webapp + PWA (`v1.7.2`)**: Two-layer Liquid Glass functional chrome with opaque grouped content cards across Phone (`<640px` floating glass capsule tab bar, `44px` touch cards, bottom sheets), Foldable (`640px–1023px` `76px` vertical glass rail + hinge-aware `.hig-fold-split`), Tablet & Desktop (`>=1024px` collapsible `264px` floating glass sidebar, NAS switcher popover, `Escape` dismissal, `window-controls-overlay` PWA), supporting **Light** (`#F2F2F7`), **OLED Dark** (`#000000`), **System Auto**, and **Midnight** modes plus `prefers-reduced-transparency` / `prefers-contrast` / `prefers-reduced-motion`.
 - 📲 **Native Android App (`v1.7.1`)**: Apple HIG & Liquid Glass Android APK supporting Phone, Foldable (`Book` & `Tabletop` postures via WindowManager), Tablet, and Desktop layouts — downloadable from [`syno.vndns.net/package/kvsynology`](https://syno.vndns.net/package/kvsynology).
 - 🔐 **Intelligent QuickConnect & Network Resolution**: Supports LAN IP, DDNS (`*.synology.me`), and QuickConnect IDs (`your-id`). Automatically resolves `global.quickconnect.to` with smart TCP candidate checking and seamless NAT relay fallback (`relay_ip:relay_port`).
 - 📊 **Real-time Dashboard & Monitoring**: Live telemetry for CPU, RAM, Network I/O, Storage pools, temperatures, uptime, hardware specs, PDF health reports, and Telegram digests.

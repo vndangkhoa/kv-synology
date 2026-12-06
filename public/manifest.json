@@ -1,14 +1,14 @@
 {
   "name": "DSM Helper — Synology NAS Manager",
   "short_name": "DSM Helper",
-  "description": "Quản lý Synology DSM — File, Docker, Download, Storage, Services, Notifications. Minimal blue/white S.",
+  "description": "Quản lý Synology DSM — Apple HIG & Liquid Glass UI cho Phone, Foldable, Tablet & Desktop.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "browser"],
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#0284c7",
+  "background_color": "#F2F2F7",
+  "theme_color": "#0066CC",
   "lang": "vi",
   "dir": "ltr",
   "categories": ["utilities", "productivity"],
@@ -76,21 +76,27 @@
   ],
   "shortcuts": [
     {
+      "name": "Dashboard",
+      "url": "/?tab=dashboard",
+      "description": "Tổng quan hệ thống Synology NAS",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "File Station",
       "url": "/?tab=files",
-      "description": "Duyệt tệp",
+      "description": "Duyệt & quản lý tệp trên NAS",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Notifications",
-      "url": "/?tab=notifications",
-      "description": "Thông báo DSM",
+      "name": "Docker",
+      "url": "/?tab=docker",
+      "description": "Quản lý Container Manager",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Services",
-      "url": "/?tab=services",
-      "description": "Bật/tắt dịch vụ",
+      "name": "Storage",
+      "url": "/?tab=storage",
+      "description": "Ổ đĩa, Volume & S.M.A.R.T.",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     }
   ],

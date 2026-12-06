@@ -6,6 +6,18 @@ Tất cả thay đổi của dự án độc lập **kv-synology** (tách từ `
 
 ---
 
+## [1.7.2] - 2026-12-06
+
+### 🎨 Giao diện Web Selfhost & PWA (Apple HIG & Liquid Glass Redesign)
+- **Thiết kế lại toàn bộ Webapp Pure Rust (Leptos WASM + Tailwind CSS v4) & PWA theo Apple Human Interface Guidelines (`apple-design-skill`):**
+  - **Tách biệt 2 lớp (Liquid Glass Layer vs Content Layer):** Áp dụng vật liệu **Liquid Glass** (`backdrop-filter: blur(28px) saturate(180%)`) cho lớp điều hướng & điều khiển nổi (thanh tiêu đề, capsule tab bar di động, thanh rail màn hình gập, sidebar kính mờ Tablet/Desktop, modal sheet, popover NAS và AI Copilot), đồng thời giữ bề mặt thẻ nội dung và danh sách nhóm (`#F2F2F7`/`#FFFFFF` Light & `#000000`/`#1C1C1E` OLED Dark) đục hoàn toàn, độ tương phản WCAG AA `>= 4.5:1`.
+  - **Tối ưu 4 nhóm thiết bị:**
+    - **Mobile (`<640px`):** Thanh `BottomNav` dạng capsule kính mờ nổi, bảng dữ liệu tự động chuyển sang danh sách thẻ chạm tối thiểu `44px`, hộp thoại dạng Bottom Sheet có thanh kéo grabber.
+    - **Foldable / iPhone Duo (`640px..1023px` & `@media (horizontal-viewport-segments: 2)`):** Thanh `NavigationRail` dọc `76px` tối ưu chiều cao, bố cục chia đôi `.hig-fold-split` né nếp gấp bản lề.
+    - **Tablet (`768px..1199px`) & Desktop (`>=1200px`):** Sidebar kính mờ nổi `264px` thu gọn được về `76px`, NAS Switcher popover gọn trên thanh công cụ, hỗ trợ phím `Escape` đóng modal/drawer và `window-controls-overlay` cho PWA.
+  - **PWA & Trợ năng:** Cập nhật `manifest.json`, `sw.js` (`kv-synology-v5` pre-cache kèm `offline.html` hỗ trợ OLED Dark), dual `<meta name="theme-color">` và media queries chuẩn Apple HIG (`prefers-reduced-transparency`, `prefers-contrast: more`, `prefers-reduced-motion`).
+- **Kiểm chứng QC đa thiết bị:** Đạt `0` lỗi console và `0` lỗi tràn ngang trên toàn bộ 18 tab và 6 kích thước màn hình (Mobile, Foldable gập/mở, Tablet dọc/ngang, Desktop Light & OLED Dark).
+
 ## [1.7.1] - 2026-12-05
 
 ### 🎨 Giao diện Android (Apple HIG & Liquid Glass Redesign)

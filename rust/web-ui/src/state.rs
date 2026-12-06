@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
+use wasm_bindgen::closure::Closure;
 
 use crate::mock_data;
 use crate::models::{
@@ -30,6 +31,7 @@ pub struct AppState {
     pub notifications: RwSignal<Vec<NotificationItem>>,
     pub is_login_modal_open: RwSignal<bool>,
     pub is_power_modal_open: RwSignal<bool>,
+    pub is_nas_switcher_open: RwSignal<bool>,
     pub is_ai_chat_open: RwSignal<bool>,
     pub show_ai_chat_bubble: RwSignal<bool>,
     pub ai_messages: RwSignal<Vec<crate::models::AiChatMessage>>,
@@ -94,24 +96,34 @@ pub fn apply_theme_to_dom(mode: ThemeMode) {
         .flatten()
         .is_some_and(|m| m.matches());
 
-    match mode {
+    let theme_color = match mode {
         ThemeMode::Light => {
             let _ = classes.remove_2("dark", "gemini");
+            "#F2F2F7"
         }
         ThemeMode::Dark => {
             let _ = classes.add_1("dark");
             let _ = classes.remove_1("gemini");
+            "#000000"
         }
         ThemeMode::Gemini => {
             let _ = classes.add_2("dark", "gemini");
+            "#080B14"
         }
         ThemeMode::System => {
             if prefers_dark {
-                let _ = classes.add_2("dark", "gemini");
+                let _ = classes.add_1("dark");
+                let _ = classes.remove_1("gemini");
+                "#000000"
             } else {
                 let _ = classes.remove_2("dark", "gemini");
+                "#F2F2F7"
             }
         }
+    };
+
+    if let Some(meta) = doc.get_element_by_id("dynamic-theme-color") {
+        let _ = meta.set_attribute("content", theme_color);
     }
 }
 
@@ -203,7 +215,7 @@ impl AppState {
         let ai_custom_base_url =
             storage_get(&format!("dsm_ai_base_{ai_provider}")).unwrap_or_default();
 
-        Self {
+        let state = Self {
             active_tab: RwSignal::new(initial_tab_from_url()),
             language: RwSignal::new(language),
             theme: RwSignal::new(theme),
@@ -217,6 +229,7 @@ impl AppState {
             notifications: RwSignal::new(Vec::new()),
             is_login_modal_open: RwSignal::new(false),
             is_power_modal_open: RwSignal::new(false),
+            is_nas_switcher_open: RwSignal::new(false),
             is_ai_chat_open: RwSignal::new(false),
             show_ai_chat_bubble: RwSignal::new(show_ai_bubble),
             ai_messages: RwSignal::new(Vec::new()),
@@ -229,15 +242,44 @@ impl AppState {
             telemetry_error: RwSignal::new(None),
             toast: RwSignal::new(None),
             demo_tick: RwSignal::new(0),
+        };
+
+        // Live-sync OS dark/light preference when ThemeMode::System is selected
+        if let Some(win) = web_sys::window()
+            && let Ok(Some(mql)) = win.match_media("(prefers-color-scheme: dark)")
+        {
+            let theme_sig = state.theme;
+            let cb = Closure::<dyn FnMut(web_sys::Event)>::new(move |_ev: web_sys::Event| {
+                if theme_sig.get_untracked() == ThemeMode::System {
+                    apply_theme_to_dom(ThemeMode::System);
+                }
+            });
+            let target: &web_sys::EventTarget = mql.as_ref();
+            let _ = target.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref());
+            cb.forget();
         }
+
+        state
     }
 
     pub fn set_tab(&self, tab: NavTab) {
         self.active_tab.set(tab);
         self.is_mobile_drawer_open.set(false);
-        if let Some(win) = web_sys::window() {
-            win.scroll_to_with_x_and_y(0.0, 0.0);
+        self.is_nas_switcher_open.set(false);
+        if let Some(win) = web_sys::window()
+            && let Some(doc) = win.document()
+            && let Some(main_el) = doc.get_element_by_id("main-content")
+        {
+            main_el.set_scroll_top(0);
         }
+    }
+
+    pub fn close_overlays(&self) {
+        self.is_login_modal_open.set(false);
+        self.is_power_modal_open.set(false);
+        self.is_nas_switcher_open.set(false);
+        self.is_mobile_drawer_open.set(false);
+        self.is_ai_chat_open.set(false);
     }
 
     pub fn set_theme(&self, mode: ThemeMode) {
@@ -248,9 +290,9 @@ impl AppState {
 
     pub fn cycle_theme(&self) {
         let next = match self.theme.get_untracked() {
+            ThemeMode::System => ThemeMode::Light,
             ThemeMode::Light => ThemeMode::Dark,
-            ThemeMode::Dark => ThemeMode::Gemini,
-            ThemeMode::Gemini | ThemeMode::System => ThemeMode::Light,
+            ThemeMode::Dark | ThemeMode::Gemini => ThemeMode::System,
         };
         self.set_theme(next);
     }

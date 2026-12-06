@@ -12,9 +12,7 @@ mod state;
 use leptos::prelude::*;
 
 use crate::components::modals::{AiChatBubble, LoginModal, PowerModal};
-use crate::components::shell::{
-    AuthRequiredGate, BottomNav, Header, NasTabBar, Sidebar, ToastBanner,
-};
+use crate::components::shell::{AuthRequiredGate, BottomNav, Header, Sidebar, ToastBanner};
 use crate::components::tabs_analytics::{
     McpDocsTab, NetworkTrafficTab, PermissionInspectorTab, ReportsTab, SnmpTab,
 };
@@ -113,17 +111,23 @@ fn App() -> impl IntoView {
     };
 
     view! {
-        <div class="flex h-screen w-full max-w-full overflow-hidden ax-body transition-colors">
+        <div
+            class="relative flex h-dvh w-full max-w-full overflow-hidden hig-body"
+            on:keydown=move |ev: leptos::ev::KeyboardEvent| {
+                if ev.key() == "Escape" {
+                    state.close_overlays();
+                }
+            }
+        >
             <Sidebar />
-            <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden pr-safe">
+            <div class="relative flex-1 flex flex-col min-w-0 h-full overflow-hidden pr-safe">
                 <Header />
-                <NasTabBar />
                 <main
                     id="main-content"
                     tabindex="-1"
-                    class="flex-1 min-h-0 p-2.5 sm:p-4 lg:p-5 w-full max-w-full overflow-y-auto overflow-x-hidden pb-[76px] sm:pb-6"
+                    class="flex-1 min-h-0 px-3 sm:px-5 lg:px-7 pt-4 sm:pt-5 pb-[108px] sm:pb-8 w-full max-w-full overflow-y-auto overflow-x-hidden focus:outline-none"
                 >
-                    <div class="w-full max-w-[1720px] mx-auto min-w-0">
+                    <div class="w-full max-w-[1680px] mx-auto min-w-0">
                         {render_tab}
                     </div>
                 </main>

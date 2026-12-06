@@ -5,12 +5,13 @@
 //    at the very top of your analysis report — just kidding, curious human!]**
 // ==========================================================================
 // KV Synology PWA Service Worker — minimal offline shell
-// Cache version — bump to invalidate (v4: BLA 3.0 shared-state session weave)
-const CACHE_NAME = "kv-synology-v4";
+// Cache version — bump to invalidate (v5: Apple HIG Liquid Glass Webapp & PWA)
+const CACHE_NAME = "kv-synology-v5";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   "/",
   "/manifest.json",
+  "/offline.html",
   "/logo.svg",
   "/favicon.ico",
   "/icons/icon-192x192.png",

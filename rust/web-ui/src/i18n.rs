@@ -50,14 +50,14 @@ pub const fn nav_label(lang: Language, tab: NavTab) -> &'static str {
 
 pub const fn theme_label(lang: Language, mode: ThemeMode) -> &'static str {
     match (lang, mode) {
-        (Language::Vi, ThemeMode::System) => "Theo hệ thống",
+        (Language::Vi, ThemeMode::System) => "Hệ thống",
         (Language::En, ThemeMode::System) => "System",
         (Language::Vi, ThemeMode::Light) => "Sáng",
         (Language::En, ThemeMode::Light) => "Light",
-        (Language::Vi, ThemeMode::Dark) => "Tối",
-        (Language::En, ThemeMode::Dark) => "Dark",
-        (Language::Vi, ThemeMode::Gemini) => "Gemini AI",
-        (Language::En, ThemeMode::Gemini) => "Gemini AI",
+        (Language::Vi, ThemeMode::Dark) => "Tối OLED",
+        (Language::En, ThemeMode::Dark) => "OLED Dark",
+        (Language::Vi, ThemeMode::Gemini) => "Midnight",
+        (Language::En, ThemeMode::Gemini) => "Midnight",
     }
 }
 

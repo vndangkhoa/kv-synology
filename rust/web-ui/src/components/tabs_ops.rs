@@ -51,20 +51,20 @@ pub fn DockerTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-2 text-xs">
+            <div class="hig-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="hig-segmented text-xs self-start">
                     {["all", "running", "stopped"].into_iter().map(|f| {
                         let cls = move || if filter.get() == f {
-                            "px-3 py-1.5 ax-btn-primary font-semibold cursor-pointer"
+                            "px-3.5 py-1.5 hig-segmented-active cursor-pointer"
                         } else {
-                            "px-3 py-1.5 ax-btn-secondary font-semibold cursor-pointer"
+                            "px-3.5 py-1.5 hig-segmented-item cursor-pointer"
                         };
                         view! {
                             <button type="button" class=cls on:click=move |_| filter.set(f.to_string())>
                                 {match f {
                                     "running" => "Running",
                                     "stopped" => "Stopped",
-                                    _ => "All Containers",
+                                    _ => "All",
                                 }}
                             </button>
                         }
@@ -77,14 +77,14 @@ pub fn DockerTab() -> impl IntoView {
                         prop:value=move || new_name.get()
                         on:input=move |ev| new_name.set(event_target_value(&ev))
                         placeholder="Container name"
-                        class="px-3 py-1.5 ax-input flex-1 sm:flex-none"
+                        class="px-3.5 py-2 hig-input flex-1 sm:flex-none"
                     />
                     <input
                         type="text"
                         prop:value=move || new_image.get()
                         on:input=move |ev| new_image.set(event_target_value(&ev))
                         placeholder="nginx:alpine"
-                        class="px-3 py-1.5 ax-input flex-1 sm:flex-none"
+                        class="px-3.5 py-2 hig-input flex-1 sm:flex-none"
                     />
                     <button
                         type="button"
@@ -109,7 +109,7 @@ pub fn DockerTab() -> impl IntoView {
                             new_image.set(String::new());
                             state.show_toast(format!("Deployed container `{n}`"), true);
                         }
-                        class="px-3.5 py-1.5 ax-btn-primary font-semibold cursor-pointer"
+                        class="px-4 py-2 hig-btn-primary cursor-pointer"
                     >
                         "+ Deploy"
                     </button>
@@ -127,28 +127,31 @@ pub fn DockerTab() -> impl IntoView {
                         let id = c.id.clone();
                         let up_now = c.up;
                         let badge = if c.up {
-                            "px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold shrink-0"
+                            "hig-badge hig-badge-green shrink-0"
                         } else {
-                            "px-2 py-0.5 rounded-full ax-tile text-slate-500 text-[11px] font-semibold shrink-0"
+                            "hig-badge hig-badge-neutral shrink-0"
                         };
                         view! {
-                            <div class="ax-card p-4 space-y-2.5">
+                            <div class="hig-card p-4 space-y-3">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <div class="text-sm font-bold truncate">{c.name}</div>
-                                        <div class="text-[11px] text-slate-500 font-mono truncate">{c.image}</div>
+                                        <div class="text-xs hig-label-secondary font-mono truncate">{c.image}</div>
                                     </div>
-                                    <span class=badge>{c.status}</span>
+                                    <span class=badge>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current" />
+                                        {c.status}
+                                    </span>
                                 </div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 flex justify-between gap-2 ax-tabular">
-                                    <span>{format!("CPU {:.1}% • RAM {:.0} MB", c.cpu_percent, c.memory_mb)}</span>
-                                    <span class="font-mono text-[11px] truncate">{c.ports}</span>
+                                <div class="text-xs hig-label-secondary flex justify-between gap-2 hig-tabular">
+                                    <span>{format!("CPU {:.1}% · RAM {:.0} MB", c.cpu_percent, c.memory_mb)}</span>
+                                    <span class="font-mono truncate">{c.ports}</span>
                                 </div>
-                                <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex justify-end gap-2">
+                                <div class="pt-2.5 border-t hig-separator-border flex justify-end">
                                     <button
                                         type="button"
                                         on:click=move |_| toggle_container(id.clone(), up_now)
-                                        class="px-3 py-1.5 ax-btn-secondary text-xs font-semibold cursor-pointer"
+                                        class="px-3.5 py-1.5 hig-btn-secondary text-xs cursor-pointer"
                                     >
                                         {if up_now { "Stop" } else { "Start" }}
                                     </button>
@@ -190,7 +193,7 @@ pub fn PackageCenterTab() -> impl IntoView {
                     prop:value=move || search.get()
                     on:input=move |ev| search.set(event_target_value(&ev))
                     placeholder=move || tr(state.language.get(), "Tìm gói ứng dụng DSM...", "Search DSM packages...")
-                    class="px-3.5 py-2 ax-input text-xs w-full sm:w-80"
+                    class="px-3.5 py-2 hig-input text-xs w-full sm:w-80"
                 />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
@@ -200,24 +203,25 @@ pub fn PackageCenterTab() -> impl IntoView {
                         let pid = p.id.clone();
                         let running = p.running;
                         view! {
-                            <div class="ax-card p-4 flex flex-col justify-between gap-3">
+                            <div class="hig-card p-4 flex flex-col justify-between gap-3">
                                 <div>
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0">
                                             <div class="text-sm font-bold truncate">{p.name}</div>
-                                            <div class="text-[11px] text-slate-500 ax-tabular">{format!("v{} • {}", p.version, p.publisher)}</div>
+                                            <div class="text-xs hig-label-secondary hig-tabular">{format!("v{} · {}", p.version, p.publisher)}</div>
                                         </div>
                                         <span class=if running {
-                                            "px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold shrink-0"
+                                            "hig-badge hig-badge-green shrink-0"
                                         } else {
-                                            "px-2 py-0.5 rounded-full ax-tile text-slate-500 text-[11px] font-semibold shrink-0"
+                                            "hig-badge hig-badge-neutral shrink-0"
                                         }>
+                                            <span class="w-1.5 h-1.5 rounded-full bg-current" />
                                             {if running { "Running" } else { "Stopped" }}
                                         </span>
                                     </div>
-                                    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">{p.description}</p>
+                                    <p class="mt-2.5 text-xs hig-label-secondary leading-relaxed">{p.description}</p>
                                 </div>
-                                <div class="flex justify-end">
+                                <div class="pt-2.5 border-t hig-separator-border flex justify-end">
                                     <button
                                         type="button"
                                         on:click=move |_| {
@@ -228,7 +232,7 @@ pub fn PackageCenterTab() -> impl IntoView {
                                             });
                                             state.show_toast("Updated package state", true);
                                         }
-                                        class="px-3 py-1.5 ax-btn-secondary text-xs font-semibold cursor-pointer"
+                                        class="px-3.5 py-1.5 hig-btn-secondary text-xs cursor-pointer"
                                     >
                                         {if running { "Stop" } else { "Run" }}
                                     </button>
@@ -297,17 +301,17 @@ pub fn DownloadStationTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="flex flex-wrap gap-2">
+            <div class="hig-segmented text-xs">
                 {["tasks", "bt-search", "rss"].into_iter().map(|t| {
                     let cls = move || if sub_tab.get() == t {
-                        "px-4 py-2 ax-btn-primary text-xs font-semibold cursor-pointer"
+                        "px-3.5 py-2 hig-segmented-active cursor-pointer"
                     } else {
-                        "px-4 py-2 ax-btn-secondary text-xs font-semibold cursor-pointer"
+                        "px-3.5 py-2 hig-segmented-item cursor-pointer"
                     };
                     view! {
                         <button type="button" class=cls on:click=move |_| sub_tab.set(t)>
                             {match t {
-                                "bt-search" => "BT Torrent Search",
+                                "bt-search" => "BT Search",
                                 "rss" => "RSS Feeds",
                                 _ => "Active Tasks",
                             }}
@@ -317,14 +321,14 @@ pub fn DownloadStationTab() -> impl IntoView {
             </div>
 
             <Show when=move || sub_tab.get() == "tasks">
-                <div class="ax-card p-4 space-y-3">
+                <div class="hig-card p-4 sm:p-5 space-y-3.5">
                     <div class="flex flex-col sm:flex-row gap-2 text-xs">
                         <input
                             type="text"
                             prop:value=move || new_url.get()
                             on:input=move |ev| new_url.set(event_target_value(&ev))
                             placeholder="https://... / magnet:?xt=urn:btih:... / drive.google.com/..."
-                            class="flex-1 px-3 py-2 ax-input"
+                            class="flex-1 px-3.5 py-2 hig-input"
                         />
                         <div class="flex gap-2">
                             <button
@@ -346,7 +350,7 @@ pub fn DownloadStationTab() -> impl IntoView {
                                         }
                                     });
                                 }
-                                class="flex-1 sm:flex-none px-3 py-2 ax-btn-secondary font-semibold cursor-pointer"
+                                class="flex-1 sm:flex-none px-3.5 py-2 hig-btn-secondary cursor-pointer"
                             >
                                 "Resolve Link"
                             </button>
@@ -357,17 +361,17 @@ pub fn DownloadStationTab() -> impl IntoView {
                                     add_task_url(u.clone(), u);
                                     new_url.set(String::new());
                                 }
-                                class="flex-1 sm:flex-none px-4 py-2 ax-btn-primary font-semibold cursor-pointer"
+                                class="flex-1 sm:flex-none px-4 py-2 hig-btn-primary cursor-pointer"
                             >
                                 "+ Add Task"
                             </button>
                         </div>
                     </div>
                     <Show when=move || resolve_note.get().is_some()>
-                        <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 break-all">{move || resolve_note.get().unwrap_or_default()}</div>
+                        <div class="text-xs font-mono hig-accent-text break-all">{move || resolve_note.get().unwrap_or_default()}</div>
                     </Show>
 
-                    <div class="space-y-2.5 pt-2">
+                    <div class="space-y-2.5 pt-1">
                         {move || tasks.get().into_iter().map(|t| {
                             let tid = t.id.clone();
                             let tid_del = t.id.clone();
@@ -377,11 +381,11 @@ pub fn DownloadStationTab() -> impl IntoView {
                                 0.0
                             };
                             view! {
-                                <div class="ax-tile p-3.5 space-y-2">
+                                <div class="hig-tile p-3.5 space-y-2.5">
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                                         <span class="font-bold truncate">{t.title}</span>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-semibold">{t.status.clone()}</span>
+                                            <span class="hig-badge hig-badge-blue">{t.status.clone()}</span>
                                             <button
                                                 type="button"
                                                 on:click=move |_| {
@@ -391,25 +395,25 @@ pub fn DownloadStationTab() -> impl IntoView {
                                                         }
                                                     });
                                                 }
-                                                class="px-2.5 py-1 ax-btn-secondary cursor-pointer"
+                                                class="px-3 py-1.5 hig-btn-secondary cursor-pointer"
                                             >
                                                 {if t.status == "paused" { "Resume" } else { "Pause" }}
                                             </button>
                                             <button
                                                 type="button"
                                                 on:click=move |_| tasks.update(|l| l.retain(|d| d.id != tid_del))
-                                                class="px-2 py-1 rounded-lg text-rose-600 cursor-pointer"
+                                                class="px-2.5 py-1.5 hig-btn-destructive cursor-pointer"
                                             >
                                                 "Delete"
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                                        <div class="h-full bg-sky-600 rounded-full" style=format!("width: {:.0}%", pct.clamp(0.0, 100.0)) />
+                                    <div class="h-2 rounded-full bg-[var(--hig-fill-secondary)] overflow-hidden">
+                                        <div class="h-full bg-[var(--hig-accent)] rounded-full" style=format!("width: {:.0}%", pct.clamp(0.0, 100.0)) />
                                     </div>
-                                    <div class="flex justify-between text-[11px] text-slate-500 ax-tabular">
+                                    <div class="flex justify-between text-xs hig-label-secondary hig-tabular">
                                         <span>{format!("{} / {} ({:.1}%)", format_bytes(t.downloaded_bytes), format_bytes(t.size_bytes), pct)}</span>
-                                        <span>{format!("↓ {} • ETA {}", format_speed(t.speed_down), t.eta)}</span>
+                                        <span>{format!("↓ {} · ETA {}", format_speed(t.speed_down), t.eta)}</span>
                                     </div>
                                 </div>
                             }
@@ -419,14 +423,14 @@ pub fn DownloadStationTab() -> impl IntoView {
             </Show>
 
             <Show when=move || sub_tab.get() == "bt-search">
-                <div class="ax-card p-4 space-y-3 text-xs">
+                <div class="hig-card p-4 sm:p-5 space-y-3 text-xs">
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input
                             type="text"
                             prop:value=move || bt_query.get()
                             on:input=move |ev| bt_query.set(event_target_value(&ev))
                             placeholder="ubuntu, debian, iso..."
-                            class="flex-1 px-3 py-2 ax-input"
+                            class="flex-1 px-3.5 py-2 hig-input"
                         />
                         <button
                             type="button"
@@ -440,9 +444,9 @@ pub fn DownloadStationTab() -> impl IntoView {
                                     bt_busy.set(false);
                                 });
                             }
-                            class="px-4 py-2 ax-btn-primary font-semibold cursor-pointer"
+                            class="px-4 py-2 hig-btn-primary cursor-pointer"
                         >
-                            {move || if bt_busy.get() { "Searching..." } else { "Search BT (/api/download/bt-search)" }}
+                            {move || if bt_busy.get() { "Searching..." } else { "Search BT" }}
                         </button>
                     </div>
                     <div class="space-y-2">
@@ -450,10 +454,10 @@ pub fn DownloadStationTab() -> impl IntoView {
                             let dl = r.download.clone();
                             let t = r.title.clone();
                             view! {
-                                <div class="ax-tile p-3 flex items-center justify-between gap-2">
+                                <div class="hig-tile p-3.5 flex items-center justify-between gap-2">
                                     <div class="min-w-0">
                                         <div class="font-bold truncate">{r.title}</div>
-                                        <div class="text-[11px] text-slate-500 ax-tabular">{format!("{} • Seeds {} / Leech {} • {}", format_bytes(r.size), r.seednum, r.leech, r.datetime)}</div>
+                                        <div class="text-xs hig-label-secondary hig-tabular">{format!("{} · Seeds {} / Leech {} · {}", format_bytes(r.size), r.seednum, r.leech, r.datetime)}</div>
                                     </div>
                                     <button
                                         type="button"
@@ -461,7 +465,7 @@ pub fn DownloadStationTab() -> impl IntoView {
                                             add_task_url(dl.clone(), t.clone());
                                             sub_tab.set("tasks");
                                         }
-                                        class="px-3 py-1.5 ax-btn-primary font-semibold shrink-0 cursor-pointer"
+                                        class="px-3.5 py-1.5 hig-btn-primary shrink-0 cursor-pointer"
                                     >
                                         "+ Queue"
                                     </button>
@@ -473,13 +477,13 @@ pub fn DownloadStationTab() -> impl IntoView {
             </Show>
 
             <Show when=move || sub_tab.get() == "rss">
-                <div class="ax-card p-4 space-y-3 text-xs">
+                <div class="hig-card p-4 sm:p-5 space-y-3 text-xs">
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input
                             type="text"
                             prop:value=move || rss_url.get()
                             on:input=move |ev| rss_url.set(event_target_value(&ev))
-                            class="flex-1 px-3 py-2 ax-input"
+                            class="flex-1 px-3.5 py-2 hig-input"
                         />
                         <button
                             type="button"
@@ -492,16 +496,16 @@ pub fn DownloadStationTab() -> impl IntoView {
                                     }
                                 });
                             }
-                            class="px-4 py-2 ax-btn-primary font-semibold cursor-pointer"
+                            class="px-4 py-2 hig-btn-primary cursor-pointer"
                         >
                             "Fetch RSS"
                         </button>
                     </div>
                     <div class="space-y-2">
                         {move || rss_items.get().into_iter().map(|it| view! {
-                            <div class="ax-tile p-3">
+                            <div class="hig-tile p-3.5">
                                 <div class="font-bold">{it.title}</div>
-                                <div class="text-[11px] text-slate-500">{it.pub_date}</div>
+                                <div class="text-xs hig-label-secondary">{it.pub_date}</div>
                             </div>
                         }).collect_view()}
                     </div>
@@ -521,10 +525,10 @@ pub fn ReverseProxyTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 flex flex-wrap gap-2 text-xs">
-                <input type="text" prop:value=move || desc.get() on:input=move |ev| desc.set(event_target_value(&ev)) placeholder="Service Name" class="px-3 py-2 ax-input flex-1 sm:flex-none" />
-                <input type="text" prop:value=move || src_host.get() on:input=move |ev| src_host.set(event_target_value(&ev)) placeholder="app.vndns.net" class="px-3 py-2 ax-input flex-1 min-w-[160px]" />
-                <input type="text" prop:value=move || dst_port.get() on:input=move |ev| dst_port.set(event_target_value(&ev)) placeholder="8088" class="px-3 py-2 ax-input w-24 ax-tabular" />
+            <div class="hig-card p-4 flex flex-wrap gap-2 text-xs">
+                <input type="text" prop:value=move || desc.get() on:input=move |ev| desc.set(event_target_value(&ev)) placeholder="Service Name" class="px-3.5 py-2 hig-input flex-1 sm:flex-none" />
+                <input type="text" prop:value=move || src_host.get() on:input=move |ev| src_host.set(event_target_value(&ev)) placeholder="app.vndns.net" class="px-3.5 py-2 hig-input flex-1 min-w-[160px]" />
+                <input type="text" prop:value=move || dst_port.get() on:input=move |ev| dst_port.set(event_target_value(&ev)) placeholder="8088" class="px-3.5 py-2 hig-input w-24 hig-tabular" />
                 <button
                     type="button"
                     on:click=move |_| {
@@ -548,34 +552,58 @@ pub fn ReverseProxyTab() -> impl IntoView {
                         src_host.set(String::new());
                         state.show_toast("Added Reverse Proxy rule", true);
                     }
-                    class="px-4 py-2 ax-btn-primary font-semibold cursor-pointer"
+                    class="px-4 py-2 hig-btn-primary cursor-pointer"
                 >
                     "+ Add Proxy Rule"
                 </button>
             </div>
 
-            <div class="ax-card p-4 overflow-x-auto">
-                <table class="w-full min-w-[560px] text-left text-xs">
-                    <thead class="text-slate-500 border-b border-slate-200/70 dark:border-slate-800">
+            // Mobile Grouped List (<sm)
+            <div class="sm:hidden hig-grouped-list">
+                {move || rules.get().into_iter().map(|r| {
+                    let id = r.id.clone();
+                    view! {
+                        <div class="hig-grouped-row p-4 flex items-center justify-between gap-2.5">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold truncate">{r.description}</div>
+                                <div class="text-xs font-mono hig-accent-text truncate">{format!("{}://{}:{}", r.src_protocol.to_lowercase(), r.src_host, r.src_port)}</div>
+                                <div class="text-xs font-mono hig-label-secondary truncate">{format!("→ {}://{}:{}", r.dst_protocol.to_lowercase(), r.dst_host, r.dst_port)}</div>
+                            </div>
+                            <button
+                                type="button"
+                                on:click=move |_| rules.update(|l| l.retain(|x| x.id != id))
+                                class="px-2.5 py-1.5 hig-btn-destructive text-xs shrink-0 cursor-pointer"
+                            >
+                                "Delete"
+                            </button>
+                        </div>
+                    }
+                }).collect_view()}
+            </div>
+
+            // Desktop/Tablet Table (sm+)
+            <div class="hidden sm:block hig-card p-4 overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="hig-label-secondary border-b hig-separator-border">
                         <tr>
-                            <th class="py-2 pr-3">"Description"</th>
-                            <th class="py-2 pr-3">"Source"</th>
-                            <th class="py-2 pr-3">"Destination"</th>
-                            <th class="py-2 pr-3">"Features"</th>
-                            <th class="py-2 text-right">"Action"</th>
+                            <th class="py-2.5 pr-3 font-semibold">"Description"</th>
+                            <th class="py-2.5 pr-3 font-semibold">"Source"</th>
+                            <th class="py-2.5 pr-3 font-semibold">"Destination"</th>
+                            <th class="py-2.5 pr-3 font-semibold">"Features"</th>
+                            <th class="py-2.5 text-right font-semibold">"Action"</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200/50 dark:divide-slate-800">
+                    <tbody class="divide-y hig-separator-border">
                         {move || rules.get().into_iter().map(|r| {
                             let id = r.id.clone();
                             view! {
-                                <tr>
+                                <tr class="hover:bg-[var(--hig-fill-tertiary)]">
                                     <td class="py-2.5 pr-3 font-bold whitespace-nowrap">{r.description}</td>
-                                    <td class="py-2.5 pr-3 font-mono text-sky-600 dark:text-sky-400 whitespace-nowrap">{format!("{}://{}:{}", r.src_protocol.to_lowercase(), r.src_host, r.src_port)}</td>
-                                    <td class="py-2.5 pr-3 font-mono whitespace-nowrap">{format!("{}://{}:{}", r.dst_protocol.to_lowercase(), r.dst_host, r.dst_port)}</td>
+                                    <td class="py-2.5 pr-3 font-mono hig-accent-text whitespace-nowrap">{format!("{}://{}:{}", r.src_protocol.to_lowercase(), r.src_host, r.src_port)}</td>
+                                    <td class="py-2.5 pr-3 font-mono hig-label-secondary whitespace-nowrap">{format!("{}://{}:{}", r.dst_protocol.to_lowercase(), r.dst_host, r.dst_port)}</td>
                                     <td class="py-2.5 pr-3 whitespace-nowrap">{format!("{}{}", if r.hsts { "HSTS " } else { "" }, if r.websocket { "WS" } else { "" })}</td>
                                     <td class="py-2.5 text-right whitespace-nowrap">
-                                        <button type="button" on:click=move |_| rules.update(|l| l.retain(|x| x.id != id)) class="text-rose-600 cursor-pointer">"Delete"</button>
+                                        <button type="button" on:click=move |_| rules.update(|l| l.retain(|x| x.id != id)) class="px-2.5 py-1 hig-btn-destructive text-xs cursor-pointer">"Delete"</button>
                                     </td>
                                 </tr>
                             }
@@ -597,40 +625,38 @@ pub fn FirewallManagerTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="hig-card p-4 sm:p-5 flex items-center justify-between gap-3">
                 <div>
-                    <div class="text-sm font-bold">
+                    <div class="text-[15px] font-bold tracking-tight">
                         {move || tr(state.language.get(), "Tường lửa DSM & Chống dò mật khẩu", "DSM Firewall & Auto-Block")}
                     </div>
-                    <div class="text-xs text-slate-500">"Packet filtering + SSH/DSM failed-login IP blocklist"</div>
+                    <div class="text-xs hig-label-secondary mt-0.5">"Packet filtering + SSH/DSM failed-login IP blocklist"</div>
                 </div>
                 <button
                     type="button"
+                    role="switch"
+                    aria-checked=move || if enabled.get() { "true" } else { "false" }
                     on:click=move |_| enabled.update(|b| *b = !*b)
-                    class=move || if enabled.get() {
-                        "px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
-                    } else {
-                        "px-4 py-2 ax-btn-secondary text-xs font-semibold cursor-pointer"
-                    }
+                    class="hig-switch shrink-0"
                 >
-                    {move || if enabled.get() { "Firewall ON" } else { "Firewall OFF" }}
+                    <span class="hig-switch-thumb" />
                 </button>
             </div>
 
-            <div class="ax-fold-split">
-                <div class="ax-card p-4 space-y-2.5">
-                    <h3 class="text-sm font-bold">"Firewall Rules"</h3>
+            <div class="hig-fold-split">
+                <div class="hig-card p-4 sm:p-5 space-y-2.5">
+                    <h3 class="text-[15px] font-bold tracking-tight">"Firewall Rules"</h3>
                     {move || rules.get().into_iter().map(|r: FirewallRule| {
                         let badge = if r.action == "Allow" {
-                            "px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 text-[11px] font-bold shrink-0"
+                            "hig-badge hig-badge-green shrink-0"
                         } else {
-                            "px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 text-[11px] font-bold shrink-0"
+                            "hig-badge hig-badge-red shrink-0"
                         };
                         view! {
-                            <div class="ax-tile p-3 flex items-center justify-between gap-2 text-xs">
+                            <div class="hig-tile p-3.5 flex items-center justify-between gap-2 text-xs">
                                 <div class="min-w-0">
                                     <div class="font-bold truncate">{r.name}</div>
-                                    <div class="text-[11px] text-slate-500 ax-tabular">{format!("Ports: {} ({}) • Source: {}", r.ports, r.protocol, r.source_ip)}</div>
+                                    <div class="text-xs hig-label-secondary hig-tabular">{format!("Ports: {} ({}) · Source: {}", r.ports, r.protocol, r.source_ip)}</div>
                                 </div>
                                 <span class=badge>{r.action}</span>
                             </div>
@@ -638,16 +664,16 @@ pub fn FirewallManagerTab() -> impl IntoView {
                     }).collect_view()}
                 </div>
 
-                <div class="ax-card p-4 space-y-3">
+                <div class="hig-card p-4 sm:p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold">"Blocked IPs"</h3>
+                        <h3 class="text-[15px] font-bold tracking-tight">"Blocked IPs"</h3>
                         <div class="flex gap-1.5 text-xs">
                             <input
                                 type="text"
                                 prop:value=move || block_ip_input.get()
                                 on:input=move |ev| block_ip_input.set(event_target_value(&ev))
                                 placeholder="IP address"
-                                class="px-2.5 py-1 ax-input w-32"
+                                class="px-3 py-1.5 hig-input w-36"
                             />
                             <button
                                 type="button"
@@ -662,7 +688,7 @@ pub fn FirewallManagerTab() -> impl IntoView {
                                     }));
                                     block_ip_input.set(String::new());
                                 }
-                                class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold cursor-pointer"
+                                class="px-3 py-1.5 hig-btn-destructive-solid cursor-pointer"
                             >
                                 "Block"
                             </button>
@@ -672,10 +698,10 @@ pub fn FirewallManagerTab() -> impl IntoView {
                     {move || blocked.get().into_iter().map(|b| {
                         let ip = b.ip.clone();
                         view! {
-                            <div class="ax-tile p-3 flex items-center justify-between gap-2 text-xs">
+                            <div class="hig-tile p-3.5 flex items-center justify-between gap-2 text-xs">
                                 <div class="min-w-0">
-                                    <div class="font-mono font-bold text-rose-600 dark:text-rose-400">{b.ip}</div>
-                                    <div class="text-[11px] text-slate-500 truncate">{format!("{} • {}", b.reason, b.blocked_at)}</div>
+                                    <div class="font-mono font-bold text-[var(--hig-red)]">{b.ip}</div>
+                                    <div class="text-xs hig-label-secondary truncate">{format!("{} · {}", b.reason, b.blocked_at)}</div>
                                 </div>
                                 <button
                                     type="button"
@@ -683,7 +709,7 @@ pub fn FirewallManagerTab() -> impl IntoView {
                                         blocked.update(|l| l.retain(|x| x.ip != ip));
                                         state.show_toast("Unblocked IP", true);
                                     }
-                                    class="px-2.5 py-1 ax-btn-secondary font-semibold shrink-0 cursor-pointer"
+                                    class="px-3 py-1.5 hig-btn-secondary shrink-0 cursor-pointer"
                                 >
                                     "Unblock"
                                 </button>
@@ -706,7 +732,7 @@ pub fn TerminalTab() -> impl IntoView {
     let username = RwSignal::new(cfg.account);
     let password = RwSignal::new(String::new());
     let command = RwSignal::new("uname -a && uptime".to_string());
-    let transcript = RwSignal::new("$ KV Synology Pure-Rust SSH Terminal (backed by russh /api/ssh/exec)\n$ Enter NAS credentials above or click a quick command.\n".to_string());
+    let transcript = RwSignal::new("$ KV Synology Pure-Rust SSH Terminal (backed by russh /api/ssh/exec)\n$ Enter NAS credentials above or tap a quick command.\n".to_string());
     let busy = RwSignal::new(false);
 
     let run_cmd = move |cmd: String| {
@@ -773,12 +799,12 @@ pub fn TerminalTab() -> impl IntoView {
 
     view! {
         <div class="space-y-4">
-            <div class="ax-card p-4 space-y-3 text-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <input type="text" prop:value=move || host.get() on:input=move |ev| host.set(event_target_value(&ev)) placeholder="Host (LAN/DDNS)" class="px-3 py-2 ax-input" />
-                    <input type="text" prop:value=move || port.get() on:input=move |ev| port.set(event_target_value(&ev)) placeholder="Port (22/2212)" class="px-3 py-2 ax-input ax-tabular" />
-                    <input type="text" prop:value=move || username.get() on:input=move |ev| username.set(event_target_value(&ev)) placeholder="Username" class="px-3 py-2 ax-input" />
-                    <input type="password" prop:value=move || password.get() on:input=move |ev| password.set(event_target_value(&ev)) placeholder="SSH Password" class="px-3 py-2 ax-input" />
+            <div class="hig-card p-4 sm:p-5 space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <input type="text" prop:value=move || host.get() on:input=move |ev| host.set(event_target_value(&ev)) placeholder="Host (LAN/DDNS)" class="px-3.5 py-2 hig-input" />
+                    <input type="text" prop:value=move || port.get() on:input=move |ev| port.set(event_target_value(&ev)) placeholder="Port (22/2212)" class="px-3.5 py-2 hig-input hig-tabular" />
+                    <input type="text" prop:value=move || username.get() on:input=move |ev| username.set(event_target_value(&ev)) placeholder="Username" class="px-3.5 py-2 hig-input" />
+                    <input type="password" prop:value=move || password.get() on:input=move |ev| password.set(event_target_value(&ev)) placeholder="SSH Password" class="px-3.5 py-2 hig-input" />
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                     {["uname -a", "df -h", "free -m", "docker ps", "uptime", "cat /proc/loadavg"]
@@ -791,7 +817,7 @@ pub fn TerminalTab() -> impl IntoView {
                                         command.set(q.to_string());
                                         run_cmd(q.to_string());
                                     }
-                                    class="px-2.5 py-1 ax-btn-secondary font-mono cursor-pointer"
+                                    class="px-3 py-1.5 hig-btn-secondary font-mono cursor-pointer"
                                 >
                                     {q}
                                 </button>
@@ -804,22 +830,28 @@ pub fn TerminalTab() -> impl IntoView {
                         type="text"
                         prop:value=move || command.get()
                         on:input=move |ev| command.set(event_target_value(&ev))
-                        class="flex-1 px-3 py-2 ax-input font-mono"
+                        class="flex-1 px-3.5 py-2 hig-input font-mono"
                     />
                     <button
                         type="button"
                         on:click=move |_| run_cmd(command.get_untracked())
                         disabled=move || busy.get()
-                        class="px-4 py-2 ax-btn-primary font-semibold cursor-pointer disabled:opacity-50"
+                        class="px-4 py-2 hig-btn-primary cursor-pointer disabled:opacity-50"
                     >
-                        {move || if busy.get() { "Running..." } else { "Execute SSH" }}
+                        {move || if busy.get() { "Running..." } else { tr(state.language.get(), "Chạy SSH", "Run SSH") }}
                     </button>
                 </div>
             </div>
 
-            <pre class="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs min-h-[320px] max-h-[500px] overflow-y-auto whitespace-pre-wrap border border-slate-800">
-                {move || transcript.get()}
-            </pre>
+            <div class="hig-terminal overflow-hidden">
+                <div class="px-4 py-2 border-b border-white/10 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
+                    <span>{move || format!("ssh {}@{}", username.get(), host.get())}</span>
+                    <span>"russh"</span>
+                </div>
+                <pre class="p-4 font-mono text-xs min-h-[300px] max-h-[500px] overflow-y-auto whitespace-pre-wrap">
+                    {move || transcript.get()}
+                </pre>
+            </div>
         </div>
     }
 }

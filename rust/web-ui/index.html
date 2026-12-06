@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0064E0" />
-  <meta name="description" content="Web application for managing Synology DiskStation Manager (DSM) in Vietnamese and English — Pure Rust Edition" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="dynamic-theme-color" content="#F2F2F7" />
+  <meta name="description" content="DSM Helper — Synology NAS Manager in Vietnamese and English with Apple HIG & Liquid Glass UI" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DSM Helper" />
@@ -19,13 +22,18 @@
     try {
       const t = localStorage.getItem('dsm_theme') || 'system';
       const m = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (t === 'gemini' || (t === 'system' && m)) {
-        document.documentElement.classList.add('dark', 'gemini');
-      } else if (t === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('gemini');
+      const el = document.documentElement;
+      const meta = document.getElementById('dynamic-theme-color');
+      if (t === 'gemini') {
+        el.classList.add('dark', 'gemini');
+        if (meta) meta.setAttribute('content', '#080B14');
+      } else if (t === 'dark' || (t === 'system' && m)) {
+        el.classList.add('dark');
+        el.classList.remove('gemini');
+        if (meta) meta.setAttribute('content', '#000000');
       } else {
-        document.documentElement.classList.remove('dark', 'gemini');
+        el.classList.remove('dark', 'gemini');
+        if (meta) meta.setAttribute('content', '#F2F2F7');
       }
     } catch {}
   </script>
@@ -44,7 +52,7 @@
   <link data-trunk rel="copy-file" href="../../public/offline.html" />
   <link data-trunk rel="copy-dir" href="../../public/icons" />
 </head>
-<body class="antialiased min-h-screen ax-body selection:bg-sky-500 selection:text-white">
+<body class="antialiased min-h-screen hig-body selection:bg-[#0066CC] selection:text-white">
   <noscript>Vui lòng bật JavaScript / WebAssembly để sử dụng DSM Helper.</noscript>
   <script>
     if ('serviceWorker' in navigator) {
